@@ -1,0 +1,17 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="dev.saanmyetf.pixelstatusrev" android:versionCode="42" android:versionName="3.2.0">
+    <uses-sdk android:minSdkVersion="31" android:targetSdkVersion="35" />
+    <application android:label="Pixel Status Icons Lab" android:description="@string/module_description"
+        android:icon="@drawable/lab_signal_icon" android:roundIcon="@drawable/lab_signal_icon"
+        android:theme="@android:style/Theme.Material.NoActionBar" android:allowBackup="false">
+        <activity android:name=".SettingsActivity" android:exported="true"
+            android:icon="@drawable/lab_signal_icon">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <provider android:name="io.github.libxposed.service.XposedProvider"
+            android:authorities="dev.saanmyetf.pixelstatusrev.XposedService" android:exported="true" />
+    </application>
+</manifest>

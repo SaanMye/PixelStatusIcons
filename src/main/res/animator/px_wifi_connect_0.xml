@@ -1,0 +1,4 @@
+<?xml version='1.0' encoding='utf-8'?>
+<set xmlns:aapt="http://schemas.android.com/aapt" xmlns:android="http://schemas.android.com/apk/res/android" android:ordering="together">
+  <objectAnimator android:interpolator="@interpolator/px_wifi_ease_out" android:duration="600" android:startOffset="200" android:repeatCount="-1" android:repeatMode="reverse" android:valueFrom="1" android:valueTo="0.200000" android:propertyName="fillAlpha"/>
+</set>

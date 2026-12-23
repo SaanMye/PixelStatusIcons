@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt" android:drawable="@drawable/px_wifi_connect_art">
+  <target android:name="line1_path" android:animation="@animator/px_wifi_connect_0"/>
+  <target android:name="line2_path" android:animation="@animator/px_wifi_connect_1"/>
+  <target android:name="line2_offset" android:animation="@animator/px_wifi_connect_2"/>
+  <target android:name="line1_offset" android:animation="@animator/px_wifi_connect_3"/>
+</animated-vector>

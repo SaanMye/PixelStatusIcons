@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self';">
+  <title>Pixel Status Icons Lab</title>
+  <link rel="stylesheet" href="app.css">
+  <script src="i18n.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <svg class="symbols" width="0" height="0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <!-- G84_ART -->
+  </svg>
+
+  <main class="page">
+    <header class="top-bar">
+      <span class="device-icon" aria-hidden="true"><svg class="icon"><use href="#i-phone"/></svg></span>
+      <div class="device"><strong id="device">Pixel Status Icons Lab</strong><span id="firmware"></span></div>
+      <div class="device-meta">
+        <button type="button" class="device-status" id="device-status" aria-label="Abrir estado do sistema"><span aria-hidden="true"></span><b id="device-status-label">Verificando</b></button>
+        <span class="version" id="app-version"></span>
+      </div>
+      <button type="button" class="credits-button" id="credits" aria-label="Créditos" aria-haspopup="dialog">!</button>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="Seções" data-selected="0"><span class="tab-indicator" aria-hidden="true"></span>
+      <button type="button" role="tab" id="tab-look" aria-controls="look" aria-selected="true"><svg class="icon" aria-hidden="true"><use href="#i-tune"/></svg>Aparência</button>
+      <button type="button" role="tab" id="tab-theme" aria-controls="theme" aria-selected="false" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="#i-palette"/></svg>Tema</button>
+      <button type="button" role="tab" id="tab-system" aria-controls="system" aria-selected="false" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>Sistema<span id="setup-dot" class="setup-dot" aria-hidden="true"></span></button>
+    </nav>
+
+    <div id="look" class="panel" role="tabpanel" aria-labelledby="tab-look">
+      <section class="hero lab-hero" aria-labelledby="title">
+        <div class="hero-shape" aria-hidden="true"></div>
+        <h1 id="title">Pixel Status Icons <em>Lab</em></h1>
+        <div class="preview" id="preview-signal" data-surface="bar">
+          <div class="preview-head">
+            <div class="preview-context" role="group" aria-label="Área da prévia">
+              <button type="button" data-preview="bar" aria-pressed="true">Barra</button>
+              <button type="button" data-preview="notifications" aria-pressed="false">Notificações</button>
+              <button type="button" data-preview="qs" aria-pressed="false">QS expandido</button>
+            </div>
+            <button type="button" class="preview-light" id="preview-light" aria-label="Prévia em fundo claro" aria-pressed="false">
+              <svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg>
+            </button>
+          </div>
+          <div class="preview-device" id="preview-device">
+            <span id="preview-time" aria-hidden="true">12:29</span>
+            <div class="preview-bar" role="img" id="preview-description">
+              <div class="indicator mobile"><svg class="network" aria-hidden="true"><use id="preview-badge" href="#rat-5g-plus"/></svg><svg class="icon" aria-hidden="true"><use id="preview-mobile" href="#i-dual"/></svg></div>
+              <div class="indicator wifi"><svg class="icon" aria-hidden="true"><use id="preview-wifi" href="#i-wifi"/></svg></div>
+              <div class="indicator battery"><svg class="icon" aria-hidden="true"><use id="preview-battery" href="#i-battery-percent"/></svg></div>
+              <div class="preview-charge" id="preview-charge" aria-hidden="true">
+                <span class="charge-pill"></span>
+                <svg class="icon"><use id="preview-charge-art" href="#i-battery-percent-charging"/></svg>
+              </div>
+            </div>
+          </div>
+          <div id="preview-tiles" class="preview-tiles" aria-hidden="true" hidden><span></span><span></span><span></span></div>
+          <div class="badges" role="group" aria-label="Escolher selo para a prévia">
+            <button type="button" data-rat="none" aria-pressed="false">Nenhum</button>
+            <button type="button" data-rat="4g" aria-pressed="false">4G</button>
+            <button type="button" data-rat="4g-plus" aria-pressed="false">4G+</button>
+            <button type="button" data-rat="lte" aria-pressed="false">LTE</button>
+            <button type="button" data-rat="5g" aria-pressed="false">5G</button>
+            <button type="button" data-rat="5g-plus" aria-pressed="true">5G+</button>
+          </div>
+          <div class="preview-states" role="group" aria-label="Estados da prévia">
+            <button type="button" id="preview-wifi-cycle">Testar Wi-Fi</button>
+            <span id="preview-wifi-state" class="preview-state" aria-live="polite">Wi-Fi conectado</span>
+            <button type="button" data-preview-state="oneSim" aria-pressed="false">Simular 1 SIM</button>
+            <button type="button" data-preview-state="twoSims" aria-pressed="false">Simular 2 SIMs</button>
+            <button type="button" data-preview-state="warning" aria-pressed="false">Sem dados</button>
+            <button type="button" data-preview-state="charging" aria-pressed="false">Carregando</button>
+            <button type="button" data-preview-state="secondary" aria-pressed="false">Dados no SIM 2</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card status-card" aria-labelledby="appearance">
+        <div class="card-title"><span class="emblem"><svg class="icon" aria-hidden="true"><use href="#i-tune"/></svg></span><h2 id="appearance">Barra de status</h2></div>
+        <fieldset>
+          <legend><svg class="icon" aria-hidden="true"><use href="#i-swap"/></svg>Ordem dos ícones</legend>
+          <div class="segmented">
+            <button type="button" data-order="mobile" aria-pressed="true"><span class="mini" aria-hidden="true"><svg class="icon"><use href="#i-mobile"/></svg><svg class="icon"><use href="#i-wifi"/></svg></span>Sinal primeiro</button>
+            <button type="button" data-order="wifi" aria-pressed="false"><span class="mini" aria-hidden="true"><svg class="icon"><use href="#i-wifi"/></svg><svg class="icon"><use href="#i-mobile"/></svg></span>Wi-Fi primeiro</button>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend><svg class="icon" aria-hidden="true"><use href="#i-mobile"/></svg>Sinal móvel</legend>
+          <div class="segmented sim-modes">
+            <button type="button" data-sim="auto" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-swap"/></svg>Automático</button>
+            <button type="button" data-sim="one" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-mobile"/></svg>1 SIM</button>
+            <button type="button" data-sim="two" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-dual"/></svg>Duas linhas</button>
+          </div>
+          <p class="hint" id="sim-note">Uma linha com um SIM, duas com dois.</p>
+        </fieldset>
+        <div class="layout-apply" id="layout-apply" hidden>
+          <p class="hint" id="layout-note" role="status"></p>
+          <button type="button" id="apply-layout" class="tonal"></button>
+        </div>
+        <fieldset>
+          <legend><svg class="icon" aria-hidden="true"><use href="#i-battery"/></svg>Bateria</legend>
+          <label class="list-item battery-setting">
+            <div><strong>Ocultar porcentagem</strong><span>Mantém o preenchimento e o indicador de carga.</span></div>
+            <span class="switch">
+              <input id="hide-percent" type="checkbox" role="switch" aria-label="Ocultar porcentagem da bateria">
+              <span class="track" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
+            </span>
+          </label>
+          <label class="list-item battery-setting">
+            <div><strong>Chip de carga da One UI</strong><span>Desliga o chip Pixel ao conectar o carregador.</span></div>
+            <span class="switch">
+              <input id="native-chip" type="checkbox" role="switch" aria-label="Chip de carga da One UI">
+              <span class="track" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
+            </span>
+          </label>
+        </fieldset>
+      </section>
+    </div>
+
+    <div id="theme" class="panel" role="tabpanel" aria-labelledby="tab-theme" hidden>
+      <section class="hero theme-hero" aria-labelledby="theme-title">
+        <div class="hero-shape" aria-hidden="true"></div>
+        <h2 id="theme-title">Tema do app</h2>
+        <div class="swatches" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+      </section>
+      <section class="card" aria-labelledby="display-title">
+        <h2 id="display-title">Modo de exibição</h2>
+        <div class="segmented modes" role="group" aria-label="Modo de exibição">
+          <button type="button" data-mode="system" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>Sistema</button>
+          <button type="button" data-mode="light" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg>Claro</button>
+          <button type="button" data-mode="dark" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg>Escuro</button>
+          <button type="button" data-mode="amoled" aria-pressed="false"><span class="amoled-icon" aria-hidden="true"></span>AMOLED</button>
+        </div>
+      </section>
+      <section class="card" aria-labelledby="palette-title">
+        <h2 id="palette-title">Paleta</h2>
+        <div class="segmented palettes" role="group" aria-label="Paleta">
+          <button type="button" data-palette="red" aria-pressed="true">Vermelho Lab</button>
+          <button type="button" data-palette="monet" aria-pressed="false">Monet</button>
+          <button type="button" data-palette="custom" aria-pressed="false">Personalizada</button>
+        </div>
+        <p class="hint" id="monet-status"></p>
+        <label class="list-item color-setting" id="color-setting" hidden>
+          <div><strong>Cor de destaque</strong><span id="color-label">#CC385D</span></div>
+          <input id="theme-color" type="color" value="#cc385d" aria-label="Cor de destaque">
+        </label>
+      </section>
+    </div>
+
+    <div id="system" class="panel" role="tabpanel" aria-labelledby="tab-system" hidden>
+      <section class="card activation" aria-labelledby="access">
+        <div class="card-title"><span class="emblem"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span><h2 id="access">Ativação</h2></div>
+        <div class="list">
+          <div class="list-item"><div><strong>Root</strong><span id="root-state">Aguardando autorização</span></div><button type="button" class="tonal" id="root-button">Autorizar</button></div>
+          <div class="list-item"><div><strong>Compatibilidade</strong><span id="platform-state"></span></div></div>
+          <div class="list-item"><div><strong>System UI</strong><span id="scope-state">Ative no LSPosed</span></div></div>
+        </div>
+        <details class="steps"><summary>Como ativar</summary><ol><li>Autorize root. Abra o LSPosed pelo seu gerenciador.</li><li>Ative <strong>Pixel Status Icons Lab</strong> para <strong>System UI</strong> e desative outros módulos que alteram os mesmos ícones.</li><li>Na primeira ativação, toque em <strong>Reiniciar System UI</strong> para carregar o módulo. Confira a resposta aqui. Se algum ícone continuar igual, copie o diagnóstico.</li></ol></details>
+      </section>
+
+      <section id="pending-card" class="card pending-card" aria-labelledby="pending-title" hidden>
+        <h2 id="pending-title">Pendências</h2>
+        <ul id="pending-list" aria-live="polite"></ul>
+      </section>
+      <section class="card" aria-labelledby="service">
+        <div class="card-title"><span class="emblem"><svg class="icon" aria-hidden="true"><use href="#i-reload"/></svg></span><h2 id="service">System UI</h2></div>
+        <dl class="list runtime">
+          <div class="list-item"><dt>Processo</dt><dd id="ui-pid">Aguardando leitura</dd></div>
+          <div class="list-item"><dt>Módulo</dt><dd id="runtime-note">Aguardando leitura</dd></div>
+          <div class="list-item"><dt>SIMs ativos</dt><dd id="active-sims">Aguardando leitura</dd></div>
+          <div class="list-item"><dt>Sinal</dt><dd id="stack-state">Aguardando leitura</dd></div>
+          <div class="list-item"><dt>Último reinício</dt><dd id="restart-note">Sem tentativa</dd></div>
+        </dl>
+        <div class="service-actions">
+          <button type="button" class="tonal" id="restart" disabled><svg class="icon" aria-hidden="true"><use href="#i-reload"/></svg>Reiniciar System UI</button>
+          <button type="button" class="text-button" id="refresh" disabled>Atualizar status</button>
+          <button type="button" class="text-button" id="diagnostic" disabled>Copiar diagnóstico</button>
+          <button type="button" class="text-button" id="reload-panel">Recarregar painel</button>
+        </div>
+      </section>
+      <section class="card" aria-labelledby="coverage-title">
+        <h2 id="coverage-title">Ícones detectados</h2>
+        <div class="coverage">
+          <table>
+            <thead><tr><th scope="col">Área</th><th scope="col">Sinal</th><th scope="col">Rede</th><th scope="col">Wi-Fi</th><th scope="col">Bateria</th></tr></thead>
+            <tbody>
+              <tr data-coverage="0"><th scope="row">Barra</th><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+              <tr data-coverage="1"><th scope="row">Notificações</th><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+              <tr data-coverage="2"><th scope="row">QS expandido</th><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="hint">O diagnóstico registra os ícones observados. Abra a área desejada e atualize o status.</p>
+      </section>
+      <section class="card" aria-labelledby="language-title">
+        <h2 id="language-title">Idioma</h2>
+        <button class="language-setting" type="button" id="language" aria-haspopup="dialog">
+          <span class="language-copy"><strong>Idioma do Lab</strong><span id="language-current"></span></span>
+          <span class="language-arrow" aria-hidden="true">›</span>
+        </button>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

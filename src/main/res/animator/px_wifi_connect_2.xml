@@ -1,0 +1,5 @@
+<?xml version='1.0' encoding='utf-8'?>
+<set xmlns:aapt="http://schemas.android.com/aapt" xmlns:android="http://schemas.android.com/apk/res/android" android:ordering="together">
+  <objectAnimator android:interpolator="@interpolator/px_wifi_ease_out" android:duration="600" android:startOffset="0" android:repeatCount="-1" android:repeatMode="reverse" android:valueFrom="0.800000" android:valueTo="0.720000" android:propertyName="scaleX"/>
+  <objectAnimator android:interpolator="@interpolator/px_wifi_ease_out" android:duration="600" android:startOffset="0" android:repeatCount="-1" android:repeatMode="reverse" android:valueFrom="0.800000" android:valueTo="0.720000" android:propertyName="scaleY"/>
+</set>

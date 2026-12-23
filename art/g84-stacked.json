@@ -1,0 +1,24 @@
+{
+  "exclamation": {
+    "cutoutRadius": 5,
+    "diameter": 1.5,
+    "gap": 1,
+    "height": 4.5,
+    "rightInset": 1
+  },
+  "fiveBars": {
+    "baseHeight": 3.5,
+    "gap": 1.5,
+    "width": 18.5
+  },
+  "fourBars": {
+    "baseHeight": 4.5,
+    "gap": 2,
+    "width": 16
+  },
+  "height": 12,
+  "inactiveAlpha": 0.3,
+  "levelStep": 1,
+  "secondaryHeight": 3,
+  "verticalGap": 1.5
+}

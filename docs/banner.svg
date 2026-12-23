@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" font-family="Segoe UI,Roboto,sans-serif">
+<rect width="960" height="300" rx="28" fill="#15131a"/>
+<rect x="180" y="52" width="600" height="72" rx="36" fill="#24212c"/>
+<text x="218" y="98" fill="#fff" font-size="28" font-weight="600">12:29</text>
+<g fill="#fff"><path d="M560 74q28-22 56 0l-28 32z"/><path d="M634 106l34-36v36z"/></g>
+<rect x="686" y="73" width="62" height="32" rx="11" fill="#8fe388"/><rect x="751" y="82" width="5" height="14" rx="2" fill="#8fe388"/>
+<text x="717" y="96" fill="#10240e" font-size="21" font-weight="700" text-anchor="middle">80</text>
+<text x="480" y="205" fill="#fff" font-size="54" font-weight="700" text-anchor="middle">Pixel Status Icons</text>
+<text x="480" y="250" fill="#c9c4d6" font-size="23" text-anchor="middle">Pixel-style status bar for One UI 9</text>
+</svg>

@@ -11,7 +11,7 @@ cd "$project_dir"
 : "${XPOSED_INTERFACE:?Set XPOSED_INTERFACE to classes.jar from libxposed interface 102.0.0}"
 : "${ANDROIDX_ANNOTATION:?Set ANDROIDX_ANNOTATION to the androidx annotation-jvm JAR}"
 : "${SIGNING_DIR:?Set SIGNING_DIR to the directory containing private.pem and certificate.der}"
-output=${OUTPUT:-"$project_dir/out/PixelStatusIcons-Lab-v3.2.0.apk"}
+output=${OUTPUT:-"$project_dir/out/PixelStatusIcons-Lab-v3.2.1.apk"}
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 mkdir -p "$work/classes" "$work/dex" "$(dirname -- "$output")"

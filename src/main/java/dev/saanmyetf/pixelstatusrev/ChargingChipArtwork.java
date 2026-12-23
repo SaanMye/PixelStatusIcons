@@ -47,6 +47,7 @@ final class ChargingChipArtwork {
         // A One UI continua dona da entrada e saída do chip; a expansão Pixel roda em paralelo.
         module.hookSite(start, "charging-chip-enter", chain -> {
             Object animation = chain.proceed();
+            FrameLayout touched = null;
             try {
                 if (chain.getArg(0) instanceof View chip && background.get(chip) instanceof FrameLayout frame
                         && frame.getForeground() instanceof ChipFace face) {
@@ -54,6 +55,7 @@ final class ChargingChipArtwork {
                         face.restore(frame);
                         status = "one-ui";
                     } else {
+                        touched = frame;
                         face.activate(frame);
                         face.expand();
                         status = "pixel";
@@ -61,6 +63,8 @@ final class ChargingChipArtwork {
                 } else status = "sem-face";
             } catch (RuntimeException error) {
                 status = "erro:" + error.getClass().getSimpleName();
+                // Uma falha no meio não pode deixar o conteúdo nativo escondido.
+                if (touched != null && touched.getForeground() instanceof ChipFace face) face.restore(touched);
                 module.warn("charging-chip-enter", error);
             }
             return animation;

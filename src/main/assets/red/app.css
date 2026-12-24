@@ -315,3 +315,6 @@ html[data-amoled="true"] { --bg: #000; --surface: #171215; --tile: #251d22; --to
 .preview-charge .icon { position: relative; opacity: 0; width: 27px; height: 12px }
 
 .battery-setting + .battery-setting { margin-top: 6px; }
+.settings-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 12px; }
+.settings-actions .text-button { min-height: 56px; border-radius: 19px; background: var(--tile); }
+.tested { margin: 12px 4px 0; font-size: .75rem; opacity: .75; }

@@ -69,6 +69,7 @@ window.LabLanguage = (() => {
     'Ajustes copiados': ['Settings copied', 'Ajustes copiados'],
     'Nada válido para importar': ['Nothing valid to import', 'Nada válido para importar'],
     'Nova versão disponível': ['New version available', 'Nueva versión disponible'],
+    'Testado no Galaxy S25 FE (SM-S731B) e S23 Ultra (SM-S918B).': ['Tested on Galaxy S25 FE (SM-S731B) and S23 Ultra (SM-S918B).', 'Probado en Galaxy S25 FE (SM-S731B) y S23 Ultra (SM-S918B).'],
     'Tema do app': ['App theme', 'Tema de la aplicación'],
     'Modo de exibição': ['Display mode', 'Modo de visualización'],
     'Claro': ['Light', 'Claro'],

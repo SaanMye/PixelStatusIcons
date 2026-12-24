@@ -66,6 +66,7 @@ Pixel Status Icons redraws the icons you look at all day. It runs as an LSPosed 
 | | |
 |---|---|
 | **System** | Samsung One UI 9 (Android 17) |
+| **Tested on** | Galaxy S25 FE (SM-S731B), Galaxy S23 Ultra (SM-S918B) |
 | **Root** | Needed for LSPosed, restart and diagnostics |
 | **Framework** | LSPosed with libxposed API 102 |
 | **Scope** | System UI |

@@ -2,6 +2,9 @@ package dev.saanmyetf.pixelstatusrev;
 
 import android.app.Application;
 import android.content.Context;
+import android.content.BroadcastReceiver;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.os.Handler;
 import android.os.Looper;
@@ -78,6 +81,7 @@ public final class StatusIconModule extends XposedModule {
             if (SYSTEM_UI.equals(context.getPackageName())) {
                 artwork.load(context);
                 battery.attach(context);
+                listenLive(context);
                 layout.attach(context);
             }
             return chain.proceed();
@@ -98,6 +102,26 @@ public final class StatusIconModule extends XposedModule {
             }
             return chain.proceed();
         }));
+    }
+
+    // Segundo canal para aplicar na hora, caso o aviso das preferências remotas não chegue.
+    private void listenLive(Context context) {
+        try {
+            context.registerReceiver(new BroadcastReceiver() {
+                @Override public void onReceive(Context ignored, Intent intent) {
+                    if (!"dev.saanmyetf.pixelstatusrev".equals(getSentFromPackage())
+                            || !intent.hasExtra(StatusConfig.KEY)) return;
+                    StatusConfig next = StatusConfig.unpack(intent.getLongExtra(StatusConfig.KEY, 0));
+                    if (next.revision() >= desired.revision()) {
+                        desired = next;
+                        scheduleApply();
+                    }
+                    battery.updatePercent(active.hidePercent());
+                }
+            }, new IntentFilter(StatusConfig.ACTION_APPLY), null, main, Context.RECEIVER_EXPORTED);
+        } catch (RuntimeException error) {
+            warn("live-apply", error);
+        }
     }
 
     StatusConfig config() { return active; }

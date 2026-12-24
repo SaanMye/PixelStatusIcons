@@ -17,6 +17,8 @@ record StatusConfig(long revision, boolean wifiFirst, SimMode simMode, boolean h
         }
     }
 
+    static final String ACTION_APPLY = "dev.saanmyetf.pixelstatusrev.APPLY";
+
     static boolean supported() {
         return "samsung".equalsIgnoreCase(Build.MANUFACTURER) && Build.VERSION.SDK_INT == 37;
     }

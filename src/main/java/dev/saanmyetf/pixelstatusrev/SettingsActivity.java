@@ -108,7 +108,13 @@ public final class SettingsActivity extends Activity {
         if (previous.wifiFirst() == wifi && previous.simMode() == mode && previous.hidePercent() == hide) return true;
         long revision = Math.max(previous.revision() + 1, System.currentTimeMillis());
         boolean saved = prefs.edit().putLong(StatusConfig.KEY, new StatusConfig(revision, wifi, mode, hide).pack()).commit();
-        if (saved) ModuleConnection.submit(desired());
+        if (saved) {
+            ModuleConnection.submit(desired());
+            sendBroadcast(new android.content.Intent(StatusConfig.ACTION_APPLY)
+                            .setPackage(StatusIconModule.SYSTEM_UI)
+                            .putExtra(StatusConfig.KEY, desired().pack()), null,
+                    android.app.BroadcastOptions.makeBasic().setShareIdentityEnabled(true).toBundle());
+        }
         return saved;
     }
 
@@ -252,6 +258,14 @@ public final class SettingsActivity extends Activity {
         @JavascriptInterface public synchronized boolean saveHidden(boolean hidden) {
             StatusConfig config = desired();
             return save(config.wifiFirst(), config.simMode(), hidden);
+        }
+        @JavascriptInterface public synchronized boolean resetDefaults() {
+            StatusConfig defaults = StatusConfig.DEFAULT;
+            boolean saved = save(defaults.wifiFirst(), defaults.simMode(), defaults.hidePercent());
+            return saved && (!getNativeChip() || saveNativeChip(false));
+        }
+        @JavascriptInterface public boolean chipReady() {
+            return ModuleConnection.service() != null;
         }
         @JavascriptInterface public boolean getNativeChip() {
             try {

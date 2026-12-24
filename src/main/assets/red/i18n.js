@@ -62,6 +62,7 @@ window.LabLanguage = (() => {
     'Ocultar porcentagem da bateria': ['Hide battery percentage', 'Ocultar porcentaje de batería'],
     'Chip de carga da One UI': ['One UI charging chip', 'Chip de carga de One UI'],
     'Desliga o chip Pixel ao conectar o carregador.': ['Turns off the Pixel chip when charging starts.', 'Desactiva el chip Pixel al conectar el cargador.'],
+    'Restaurar padrões': ['Restore defaults', 'Restaurar valores'],
     'Tema do app': ['App theme', 'Tema de la aplicación'],
     'Modo de exibição': ['Display mode', 'Modo de visualización'],
     'Claro': ['Light', 'Claro'],

@@ -353,7 +353,7 @@
     renderPending(granted);
     get('hide-percent').checked = hidePercent;
     get('native-chip').checked = !!battery?.getNativeChip?.();
-    get('native-chip').disabled = disabled;
+    get('native-chip').disabled = disabled || !battery?.chipReady?.();
     get('hide-percent').disabled = disabled || !!(bridge && !battery);
     order.forEach(button => {
       button.disabled = disabled;
@@ -518,6 +518,10 @@
       event.target.checked = !event.target.checked;
       showFeedback('Falha ao salvar a bateria');
     }
+  };
+  get('reset-defaults').onclick = () => {
+    if (battery?.resetDefaults()) location.reload();
+    else showFeedback('Falha ao salvar a bateria');
   };
   get('hide-percent').onchange = event => {
     hidePercent = event.target.checked;

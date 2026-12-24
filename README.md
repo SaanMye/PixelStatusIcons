@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/banner.svg" alt="Pixel Status Icons" width="100%">
+<img src="docs/icon.svg" alt="Pixel Status Icons app icon" width="128">
 
 # Pixel Status Icons Lab
 
@@ -41,6 +41,8 @@ Pixel Status Icons redraws the icons you look at all day. It runs as an LSPosed 
 
 - Live preview for the status bar, notifications and expanded Quick Settings
 - System, light, dark and AMOLED themes; Lab Red, Monet or custom accent
+- Order, SIM mode and battery percentage apply instantly, no System UI restart
+- Restore defaults in one tap
 - Diagnostics you can copy, and a System UI restart button
 
 ## Requirements
@@ -74,7 +76,7 @@ Disable the module in LSPosed and open an issue with the log.
 
 ## Building
 
-GitHub Actions builds every push. Add a repository secret `SIGNING_PEM` containing your private key and certificate in PEM format. Push a `v*` tag to publish a release. For local builds, set the variables listed at the top of `build.sh`.
+GitHub Actions builds every push. Add a repository secret `SIGNING_PEM` containing your private key and certificate in PEM format. Push a `v*` tag to publish a release with the APK and its SHA-256. For local builds, set the variables listed at the top of `build.sh`.
 
 ## Credits
 

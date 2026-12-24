@@ -128,8 +128,6 @@ public final class SettingsActivity extends Activity {
         }).start();
     }
 
-    private static final String[] OPTION_KEYS =
-            {"icons_off", "battery_off", "chip_ms", "chip_dark", "digit_size", "mono", "icon_dp", "percent_out"};
     private static final int EXPORT_REQUEST = 71;
     private static final int IMPORT_REQUEST = 72;
     private volatile String pendingExport = "";
@@ -327,14 +325,14 @@ public final class SettingsActivity extends Activity {
         @JavascriptInterface public synchronized boolean resetDefaults() {
             StatusConfig defaults = StatusConfig.DEFAULT;
             boolean saved = save(defaults.wifiFirst(), defaults.simMode(), defaults.hidePercent());
-            for (String key : OPTION_KEYS) {
+            for (String key : StatusConfig.OPTION_KEYS) {
                 if (getOption(key) != 0) saved &= setOption(key, 0);
             }
             return saved && (!getNativeChip() || saveNativeChip(false));
         }
         private String settingsText() {
             var values = new java.util.StringJoiner(",");
-            for (String key : OPTION_KEYS) values.add(String.valueOf(getOption(key)));
+            for (String key : StatusConfig.OPTION_KEYS) values.add(String.valueOf(getOption(key)));
             return "PSI3:" + desired().pack() + ":" + (getNativeChip() ? 1 : 0) + ":" + values + ":" + getTheme();
         }
         @JavascriptInterface public void exportSettings() {
@@ -365,8 +363,8 @@ public final class SettingsActivity extends Activity {
                 if (!theme.isEmpty()) saved &= saveTheme(theme);
                 if (chipReady()) {
                     saved &= saveNativeChip(part[2].equals("1"));
-                    for (int i = 0; i < Math.min(values.length, OPTION_KEYS.length); i++) {
-                        saved &= setOption(OPTION_KEYS[i], Integer.parseInt(values[i]));
+                    for (int i = 0; i < Math.min(values.length, StatusConfig.OPTION_KEYS.length); i++) {
+                        saved &= setOption(StatusConfig.OPTION_KEYS[i], Integer.parseInt(values[i]));
                     }
                 }
                 return saved;
@@ -390,7 +388,7 @@ public final class SettingsActivity extends Activity {
             }
         }
         @JavascriptInterface public boolean setOption(String key, int value) {
-            if (!java.util.Arrays.asList(OPTION_KEYS).contains(key)) return false;
+            if (!java.util.Arrays.asList(StatusConfig.OPTION_KEYS).contains(key)) return false;
             try {
                 var service = ModuleConnection.service();
                 boolean saved = service != null && service.getRemotePreferences(StatusConfig.GROUP).edit()

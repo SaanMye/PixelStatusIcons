@@ -86,7 +86,7 @@ public final class StatusIconModule extends XposedModule {
             }
             return chain.proceed();
         }));
-        for (String key : new String[] {"digit_size", "mono"}) BatteryPainter.option(key, option(key));
+        for (String key : StatusConfig.LIVE_KEYS) BatteryPainter.option(key, option(key));
         StatusMetrics.iconDp = option("icon_dp");
         StatusMetrics.outside = option("percent_out") == 1;
         boolean icons = option("icons_off") == 0;
@@ -113,28 +113,42 @@ public final class StatusIconModule extends XposedModule {
         try {
             context.registerReceiver(new BroadcastReceiver() {
                 @Override public void onReceive(Context ignored, Intent intent) {
-                    if (!"dev.saanmyetf.pixelstatusrev".equals(getSentFromPackage())) return;
-                    if (intent.hasExtra(ChargingChipArtwork.NATIVE_KEY)) {
-                        ChargingChipArtwork.nativeOverride =
-                                intent.getBooleanExtra(ChargingChipArtwork.NATIVE_KEY, false);
-                    }
-                    for (String key : new String[] {"digit_size", "mono"}) {
-                        if (!intent.hasExtra(key)) continue;
-                        BatteryPainter.option(key, intent.getIntExtra(key, 0));
-                        battery.updatePercent(active.hidePercent());
-                    }
-                    if (!intent.hasExtra(StatusConfig.KEY)) return;
-                    StatusConfig next = StatusConfig.unpack(intent.getLongExtra(StatusConfig.KEY, 0));
-                    if (next.revision() >= desired.revision()) {
-                        desired = next;
-                        scheduleApply();
-                    }
-                    battery.updatePercent(active.hidePercent());
+                    if ("dev.saanmyetf.pixelstatusrev".equals(getSentFromPackage())) onAppMessage(intent);
                 }
             }, new IntentFilter(StatusConfig.ACTION_APPLY), null, main, Context.RECEIVER_EXPORTED);
         } catch (RuntimeException error) {
             warn("live-apply", error);
         }
+    }
+
+    private void onAppMessage(Intent intent) {
+        applyChipMessage(intent);
+        applyBatteryMessage(intent);
+        applyConfigMessage(intent);
+    }
+
+    private void applyChipMessage(Intent intent) {
+        if (!intent.hasExtra(ChargingChipArtwork.NATIVE_KEY)) return;
+        ChargingChipArtwork.nativeOverride = intent.getBooleanExtra(ChargingChipArtwork.NATIVE_KEY, false);
+    }
+
+    private void applyBatteryMessage(Intent intent) {
+        for (String key : StatusConfig.LIVE_KEYS) {
+            if (!intent.hasExtra(key)) continue;
+            BatteryPainter.option(key, intent.getIntExtra(key, 0));
+            battery.updatePercent(active.hidePercent());
+        }
+    }
+
+    private void applyConfigMessage(Intent intent) {
+        if (!intent.hasExtra(StatusConfig.KEY)) return;
+        StatusConfig next = StatusConfig.unpack(intent.getLongExtra(StatusConfig.KEY, 0));
+        if (next.revision() >= desired.revision()) {
+            desired = next;
+            scheduleApply();
+        }
+        // Redesenha mesmo se o aviso do LSPosed chegou antes.
+        battery.updatePercent(active.hidePercent());
     }
 
     int option(String key) {

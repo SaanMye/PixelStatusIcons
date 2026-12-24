@@ -527,6 +527,50 @@
     if (battery?.importSettings()) location.reload();
     else showFeedback('Nada válido para importar');
   };
+  // Lista que abre abaixo do próprio cartão, no lugar do diálogo do Android.
+  const toggleMenu = (anchor, choices, current, pick) => {
+    const wasOpen = anchor.nextElementSibling?.classList.contains('menu');
+    document.querySelectorAll('.menu').forEach(node => node.remove());
+    if (wasOpen) return;
+    const list = document.createElement('div');
+    list.className = 'menu';
+    list.setAttribute('role', 'listbox');
+    list.setAttribute('data-i18n-ignore', '');
+    list.append(...choices.map(([value, label]) => {
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.setAttribute('role', 'option');
+      item.setAttribute('aria-selected', String(value === current));
+      item.textContent = label;
+      item.onclick = () => { list.remove(); pick(value); };
+      return item;
+    }));
+    anchor.after(list);
+  };
+
+  const enhanceSelect = select => {
+    const row = select.closest('label');
+    const value = document.createElement('button');
+    value.type = 'button';
+    value.className = 'option';
+    value.setAttribute('aria-haspopup', 'listbox');
+    select.hidden = true;
+    select.after(value);
+    const sync = () => { value.textContent = `${select.selectedOptions[0]?.textContent ?? ''} ▾`; };
+    new MutationObserver(sync).observe(select, { subtree: true, childList: true, characterData: true });
+    select.addEventListener('sync', sync);
+    row.onclick = event => {
+      event.preventDefault();
+      toggleMenu(row, [...select.options].map(option => [option.value, option.textContent]), select.value, choice => {
+        select.value = choice;
+        sync();
+        select.dispatchEvent(new Event('change'));
+      });
+    };
+    sync();
+  };
+  document.querySelectorAll('select.option').forEach(enhanceSelect);
+
   const options = [['opt-icons', 'icons_off'], ['opt-battery', 'battery_off'], ['opt-chip-ms', 'chip_ms'], ['opt-chip-dark', 'chip_dark'], ['opt-digit', 'digit_size'], ['opt-mono', 'mono'], ['opt-out', 'percent_out']];
   options.forEach(([id, key]) => {
     const field = get(id);
@@ -534,7 +578,10 @@
     const load = () => {
       const value = battery?.getOption?.(key) ?? 0;
       if (toggle) field.checked = value === 0;
-      else field.value = String(value);
+      else {
+        field.value = String(value);
+        field.dispatchEvent(new Event('sync'));
+      }
     };
     load();
     setTimeout(load, 1500);
@@ -602,7 +649,9 @@
   get('refresh').onclick = () => run('refreshStatus', true);
   get('diagnostic').onclick = () => run('copyDiagnostic', true);
   get('reload-panel').onclick = () => location.reload();
-  get('language').onclick = () => sheets?.chooseLanguage(theme.language, language, sheetPalette());
+  get('language').onclick = () => toggleMenu(get('language'),
+    [['system', t('Sistema')], ['pt', 'Português'], ['en', 'English'], ['es', 'Español']],
+    theme.language, value => window.applyNativeLanguage(value));
   get('credits').onclick = () => sheets?.showCredits(language, sheetPalette());
   window.applyNativeLanguage = selected => {
     if (!['system', 'pt', 'en', 'es'].includes(selected) || selected === theme.language) return;

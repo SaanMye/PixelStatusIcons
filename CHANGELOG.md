@@ -8,6 +8,10 @@
 
 </div>
 
+## 4.1.0
+- Choices open as an inline Material 3 list instead of Android dialogs
+- Internal cleanup of option handling and app messages
+
 ## 4.0.0
 - Battery percentage inside or outside the icon
 - Battery icon size slider (10–20 dp)

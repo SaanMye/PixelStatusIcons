@@ -52,43 +52,6 @@ public final class LabSheets {
     }
 
     @JavascriptInterface
-    public void chooseLanguage(String current, String language, String palette) {
-        activity.runOnUiThread(() -> {
-            if (!hostReady()) return;
-            Colors colors = new Colors(palette);
-            Sheet sheet = sheet(text(language, "Idioma", "Language", "Idioma"), colors);
-            for (int i = 0; i < LANGUAGES.length; i++) {
-                String option = LANGUAGES[i];
-                boolean selected = option.equals(current);
-                String label = i == 0 ? text(language, "Sistema", "System", "Sistema") : LANGUAGE_NAMES[i];
-                Button button = action(selected ? label + "   ✓" : label,
-                        selected ? colors.primary : colors.tile, selected ? colors.onPrimary : colors.ink,
-                        selected || i == 0 ? 24 : 8, selected || i == LANGUAGES.length - 1 ? 24 : 8);
-                button.setSelected(selected);
-                button.setContentDescription(selected
-                        ? label + ", " + text(language, "selecionado", "selected", "seleccionado") : label);
-                button.setAccessibilityDelegate(new View.AccessibilityDelegate() {
-                    @Override
-                    public void onInitializeAccessibilityNodeInfo(View host,
-                            android.view.accessibility.AccessibilityNodeInfo info) {
-                        super.onInitializeAccessibilityNodeInfo(host, info);
-                        info.setClassName("android.widget.RadioButton");
-                        info.setCheckable(true);
-                        info.setChecked(selected);
-                    }
-                });
-                button.setOnClickListener(v -> {
-                    sheet.dialog.dismiss();
-                    webView.evaluateJavascript("window.applyNativeLanguage(" + JSONObject.quote(option) + ")", null);
-                });
-                add(sheet.body, button, 4);
-            }
-            closeButton(sheet, language, colors);
-            display(sheet);
-        });
-    }
-
-    @JavascriptInterface
     public void showCredits(String language, String palette) {
         activity.runOnUiThread(() -> {
             if (!hostReady()) return;

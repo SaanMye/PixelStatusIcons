@@ -60,7 +60,6 @@ const apk = process.argv[2];
         window.LabBattery = { getHidden: () => hide, saveHidden: value => { hide = value; return dirty({}); } };
         window.LabSheets = {
           versionName: () => '3.1.0',
-          chooseLanguage: () => window.applyNativeLanguage('es'),
           showCredits: language => { window.openedCredits = language; }
         };
       });
@@ -76,6 +75,7 @@ const apk = process.argv[2];
         ['Lab', 'Lab', locale.startsWith('en') ? 'Native' : 'Nativo', 'Lab']);
       assert.equal(await page.locator('#app-version').textContent(), '3.1.0');
       await page.locator('#language').tap();
+      await page.locator('.menu [role="option"]').filter({ hasText: 'Español' }).tap();
       assert.equal(await page.locator('html').getAttribute('lang'), 'es');
       await page.locator('#credits').tap();
       assert.equal(await page.evaluate(() => window.openedCredits), 'es');

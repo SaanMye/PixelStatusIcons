@@ -334,3 +334,11 @@ button, select { transition: border-radius .35s cubic-bezier(.3, 1.6, .5, 1), tr
 button:active { border-radius: 12px; transform: scale(.96); }
 .settings-actions .text-button { min-height: 64px; border-radius: 32px; }
 @media (prefers-reduced-motion: reduce) { button, select { transition: none; } }
+select.option[hidden] { display: none; }
+button.option { border: 0; padding: 0 16px; background: var(--primary); color: var(--on-primary); font: inherit; font-weight: 750; white-space: nowrap; }
+.menu { display: grid; gap: 3px; margin: 3px 0 6px; padding: 6px; border-radius: 26px; background: var(--tile); transform-origin: top; animation: menu-in .35s cubic-bezier(.3, 1.4, .5, 1); }
+.menu button { display: flex; justify-content: space-between; align-items: center; min-height: 52px; padding: 0 18px; border: 0; border-radius: 8px; background: transparent; color: inherit; font: inherit; font-weight: 700; }
+.menu button[aria-selected="true"] { border-radius: 26px; background: var(--primary); color: var(--on-primary); }
+.menu button[aria-selected="true"]::after { content: "✓"; }
+@keyframes menu-in { from { opacity: 0; transform: scaleY(.7); } }
+@media (prefers-reduced-motion: reduce) { .menu { animation: none; } }

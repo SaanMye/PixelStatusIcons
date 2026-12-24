@@ -19,6 +19,12 @@ record StatusConfig(long revision, boolean wifiFirst, SimMode simMode, boolean h
 
     static final String ACTION_APPLY = "dev.saanmyetf.pixelstatusrev.APPLY";
 
+    /** Opções avulsas guardadas nas preferências remotas, na ordem usada pelos backups. */
+    static final String[] OPTION_KEYS =
+            {"icons_off", "battery_off", "chip_ms", "chip_dark", "digit_size", "mono", "icon_dp", "percent_out"};
+    /** Opções que o módulo aplica sem reiniciar a System UI. */
+    static final String[] LIVE_KEYS = {"digit_size", "mono"};
+
     static boolean supported() {
         return "samsung".equalsIgnoreCase(Build.MANUFACTURER) && Build.VERSION.SDK_INT == 37;
     }

@@ -86,13 +86,17 @@ public final class StatusIconModule extends XposedModule {
             }
             return chain.proceed();
         }));
-        boolean stackArtwork = artwork.install();
-        layout.install();
+        for (String key : new String[] {"digit_size", "mono"}) BatteryPainter.option(key, option(key));
+        StatusMetrics.iconDp = option("icon_dp");
+        StatusMetrics.outside = option("percent_out") == 1;
+        boolean icons = option("icons_off") == 0;
+        boolean stackArtwork = icons && artwork.install();
+        if (icons) layout.install();
         report.install();
         if (stackArtwork) {
             shadeStackHook = install("shade-stack", this::installShadeStack);
         }
-        battery.install();
+        if (option("battery_off") == 0) battery.install();
         install("dump", () -> hookSite(method(SYSTEM_UI + ".SystemUIService", "dump",
                 FileDescriptor.class, PrintWriter.class, String[].class), "dump", chain -> {
             String[] args = (String[]) chain.getArg(2);
@@ -114,6 +118,11 @@ public final class StatusIconModule extends XposedModule {
                         ChargingChipArtwork.nativeOverride =
                                 intent.getBooleanExtra(ChargingChipArtwork.NATIVE_KEY, false);
                     }
+                    for (String key : new String[] {"digit_size", "mono"}) {
+                        if (!intent.hasExtra(key)) continue;
+                        BatteryPainter.option(key, intent.getIntExtra(key, 0));
+                        battery.updatePercent(active.hidePercent());
+                    }
                     if (!intent.hasExtra(StatusConfig.KEY)) return;
                     StatusConfig next = StatusConfig.unpack(intent.getLongExtra(StatusConfig.KEY, 0));
                     if (next.revision() >= desired.revision()) {
@@ -125,6 +134,14 @@ public final class StatusIconModule extends XposedModule {
             }, new IntentFilter(StatusConfig.ACTION_APPLY), null, main, Context.RECEIVER_EXPORTED);
         } catch (RuntimeException error) {
             warn("live-apply", error);
+        }
+    }
+
+    int option(String key) {
+        try {
+            return getRemotePreferences(StatusConfig.GROUP).getInt(key, 0);
+        } catch (RuntimeException unavailable) {
+            return 0;
         }
     }
 

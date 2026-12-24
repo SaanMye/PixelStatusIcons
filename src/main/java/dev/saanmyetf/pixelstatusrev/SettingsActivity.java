@@ -128,6 +128,43 @@ public final class SettingsActivity extends Activity {
         }).start();
     }
 
+    private static final String[] OPTION_KEYS =
+            {"icons_off", "battery_off", "chip_ms", "chip_dark", "digit_size", "mono", "icon_dp", "percent_out"};
+    private static final int EXPORT_REQUEST = 71;
+    private static final int IMPORT_REQUEST = 72;
+    private volatile String pendingExport = "";
+
+    private void pickFile(String action, int request) {
+        runOnUiThread(() -> {
+            var intent = new android.content.Intent(action).addCategory(android.content.Intent.CATEGORY_OPENABLE)
+                    .setType("text/plain").putExtra(android.content.Intent.EXTRA_TITLE, "pixel-status-icons.txt");
+            try {
+                startActivityForResult(intent, request);
+            } catch (android.content.ActivityNotFoundException noPicker) {
+                android.widget.Toast.makeText(this, "No file picker", android.widget.Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    @Override protected void onActivityResult(int request, int result, android.content.Intent data) {
+        super.onActivityResult(request, result, data);
+        if (result != RESULT_OK || data == null || data.getData() == null) return;
+        try {
+            if (request == EXPORT_REQUEST) {
+                try (var out = getContentResolver().openOutputStream(data.getData(), "wt")) {
+                    out.write(pendingExport.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                }
+            } else if (request == IMPORT_REQUEST) {
+                try (var in = getContentResolver().openInputStream(data.getData())) {
+                    String text = new String(in.readNBytes(8192), java.nio.charset.StandardCharsets.UTF_8);
+                    web.evaluateJavascript("window.importText(" + JSONObject.quote(text) + ")", null);
+                }
+            }
+        } catch (java.io.IOException | RuntimeException failed) {
+            android.widget.Toast.makeText(this, "File error", android.widget.Toast.LENGTH_SHORT).show();
+        }
+    }
+
     private void sendToSystemUi(android.content.Intent intent) {
         sendBroadcast(intent.setAction(StatusConfig.ACTION_APPLY).setPackage(StatusIconModule.SYSTEM_UI), null,
                 android.app.BroadcastOptions.makeBasic().setShareIdentityEnabled(true).toBundle());
@@ -245,6 +282,7 @@ public final class SettingsActivity extends Activity {
                     .put("simMode", config.simMode().name()).put("reloadRequired", reload)
                     .put("liveOrder", snapshot.liveOrder()).put("liveSim", snapshot.liveSim())
                     .put("liveBattery", snapshot.liveBattery()).put("coverage", snapshot.coverage())
+                    .put("diagnostic", snapshot.diagnostic())
                     .put("systemUiPid", snapshot.pid()).put("simCount", snapshot.sims()).put("signalCount", snapshot.signals())
                     .put("signalHook", snapshot.stackHook()).put("hasBinding", snapshot.signals() >= 0)
                     .put("stacked", !snapshot.single() && snapshot.signals() > 0)
@@ -289,24 +327,77 @@ public final class SettingsActivity extends Activity {
         @JavascriptInterface public synchronized boolean resetDefaults() {
             StatusConfig defaults = StatusConfig.DEFAULT;
             boolean saved = save(defaults.wifiFirst(), defaults.simMode(), defaults.hidePercent());
+            for (String key : OPTION_KEYS) {
+                if (getOption(key) != 0) saved &= setOption(key, 0);
+            }
             return saved && (!getNativeChip() || saveNativeChip(false));
         }
+        private String settingsText() {
+            var values = new java.util.StringJoiner(",");
+            for (String key : OPTION_KEYS) values.add(String.valueOf(getOption(key)));
+            return "PSI3:" + desired().pack() + ":" + (getNativeChip() ? 1 : 0) + ":" + values + ":" + getTheme();
+        }
         @JavascriptInterface public void exportSettings() {
-            String data = "PSI1:" + desired().pack() + ":" + (getNativeChip() ? 1 : 0) + ":" + getTheme();
+            String data = settingsText();
             runOnUiThread(() -> getSystemService(ClipboardManager.class)
                     .setPrimaryClip(android.content.ClipData.newPlainText("Pixel Status Icons", data)));
         }
-        @JavascriptInterface public synchronized boolean importSettings() {
+        @JavascriptInterface public boolean importSettings() {
             try {
                 var clip = getSystemService(ClipboardManager.class).getPrimaryClip();
-                String[] part = clip.getItemAt(0).getText().toString().trim().split(":", 4);
-                if (part.length != 4 || !part[0].equals("PSI1")) return false;
+                return applySettings(clip.getItemAt(0).getText().toString());
+            } catch (RuntimeException invalid) {
+                return false;
+            }
+        }
+        @JavascriptInterface public synchronized boolean applySettings(String text) {
+            try {
+                String kind = text.trim().split(":", 2)[0];
+                int count = kind.equals("PSI1") ? 4 : kind.equals("PSI2") ? 8 : kind.equals("PSI3") ? 5 : 0;
+                String[] part = text.trim().split(":", count);
+                if (count == 0 || part.length != count) return false;
+                // PSI1 não tinha opções; PSI2 as separava por ":" e PSI3 por ",".
+                String[] values = count == 5 ? part[3].split(",")
+                        : java.util.Arrays.copyOfRange(part, 3, count - 1);
                 StatusConfig config = StatusConfig.unpack(Long.parseLong(part[1]));
                 boolean saved = save(config.wifiFirst(), config.simMode(), config.hidePercent());
-                if (!part[3].isEmpty()) saved &= saveTheme(part[3]);
-                if (chipReady()) saved &= saveNativeChip(part[2].equals("1"));
+                String theme = part[count - 1];
+                if (!theme.isEmpty()) saved &= saveTheme(theme);
+                if (chipReady()) {
+                    saved &= saveNativeChip(part[2].equals("1"));
+                    for (int i = 0; i < Math.min(values.length, OPTION_KEYS.length); i++) {
+                        saved &= setOption(OPTION_KEYS[i], Integer.parseInt(values[i]));
+                    }
+                }
                 return saved;
             } catch (RuntimeException invalid) {
+                return false;
+            }
+        }
+        @JavascriptInterface public void exportFile() {
+            pendingExport = settingsText();
+            pickFile(android.content.Intent.ACTION_CREATE_DOCUMENT, EXPORT_REQUEST);
+        }
+        @JavascriptInterface public void importFile() {
+            pickFile(android.content.Intent.ACTION_OPEN_DOCUMENT, IMPORT_REQUEST);
+        }
+        @JavascriptInterface public int getOption(String key) {
+            try {
+                var service = ModuleConnection.service();
+                return service == null ? 0 : service.getRemotePreferences(StatusConfig.GROUP).getInt(key, 0);
+            } catch (RuntimeException unavailable) {
+                return 0;
+            }
+        }
+        @JavascriptInterface public boolean setOption(String key, int value) {
+            if (!java.util.Arrays.asList(OPTION_KEYS).contains(key)) return false;
+            try {
+                var service = ModuleConnection.service();
+                boolean saved = service != null && service.getRemotePreferences(StatusConfig.GROUP).edit()
+                        .putInt(key, value).commit();
+                if (saved) sendToSystemUi(new android.content.Intent().putExtra(key, value));
+                return saved;
+            } catch (RuntimeException unavailable) {
                 return false;
             }
         }

@@ -25,7 +25,7 @@
     UNCHECKED: 'Aguardando autorização', GRANTED: 'Autorizado', DENIED: 'Autorização negada',
     MISSING: 'su indisponível', TIMEOUT: 'Tempo esgotado', ERROR: 'Falha na verificação'
   };
-  const defaults = { language: 'system', mode: 'system', palette: 'red', color: '#cc385d', previewLight: false };
+  const defaults = { language: 'system', mode: 'system', palette: 'monet', color: '#cc385d', previewLight: false };
   const validHex = /^#[0-9a-f]{6}$/i;
   const appVersion = sheets?.versionName?.() || '';
   let state = readState({ supported: !bridge, root: 'UNCHECKED' });
@@ -351,6 +351,9 @@
     for (const id of ['refresh','diagnostic']) get(id).disabled = state.busy || !supportsIcons;
     get('restart').disabled = state.busy || !granted || !supportsIcons || !state.remoteSaved;
     renderPending(granted);
+    const missing = /missing=(\S*) chip=/.exec(state.diagnostic || '')?.[1];
+    get('hook-status').textContent = missing === undefined ? ''
+      : missing ? `${t('Falhas neste firmware')}: ${missing.split(',').join(', ')}` : t('Todos os recursos carregaram.');
     get('hide-percent').checked = hidePercent;
     get('native-chip').checked = !!battery?.getNativeChip?.();
     get('native-chip').disabled = disabled || !battery?.chipReady?.();
@@ -524,6 +527,48 @@
     if (battery?.importSettings()) location.reload();
     else showFeedback('Nada válido para importar');
   };
+  const options = [['opt-icons', 'icons_off'], ['opt-battery', 'battery_off'], ['opt-chip-ms', 'chip_ms'], ['opt-chip-dark', 'chip_dark'], ['opt-digit', 'digit_size'], ['opt-mono', 'mono'], ['opt-out', 'percent_out']];
+  options.forEach(([id, key]) => {
+    const field = get(id);
+    const toggle = field.type === 'checkbox';
+    const load = () => {
+      const value = battery?.getOption?.(key) ?? 0;
+      if (toggle) field.checked = value === 0;
+      else field.value = String(value);
+    };
+    load();
+    setTimeout(load, 1500);
+    field.onchange = () => {
+      if (!battery?.setOption?.(key, toggle ? (field.checked ? 0 : 1) : Number(field.value))) {
+        load();
+        showFeedback('Falha ao salvar a bateria');
+      }
+    };
+  });
+  get('export-file').onclick = () => battery?.exportFile();
+  get('import-file').onclick = () => battery?.importFile();
+  window.importText = text => {
+    if (battery?.applySettings(text)) location.reload();
+    else showFeedback('Nada válido para importar');
+  };
+  get('chip-preview').onclick = () => {
+    const chip = get('chip-preview');
+    const dark = get('opt-chip-dark').value === '1';
+    chip.style.setProperty('--chip', dark ? '#162100' : 'var(--primary)');
+    chip.style.setProperty('--chip-text', dark ? '#fff' : 'var(--on-primary)');
+    chip.animate([{ clipPath: 'inset(0 0 0 78% round 30px)' }, { clipPath: 'inset(0 0 0 0 round 30px)' }],
+      { duration: Number(get('opt-chip-ms').value) || 500, easing: 'cubic-bezier(0, 0, 0, 1)' });
+  };
+  const size = get('opt-dp');
+  const loadSize = () => {
+    const value = battery?.getOption?.('icon_dp') ?? 0;
+    size.value = String(value || 11);
+    get('dp-label').textContent = value ? `${value} dp` : 'Auto';
+  };
+  loadSize();
+  setTimeout(loadSize, 1500);
+  size.oninput = () => { get('dp-label').textContent = `${size.value} dp`; };
+  size.onchange = () => { battery?.setOption?.('icon_dp', Number(size.value)); loadSize(); };
   get('open-releases').onclick = () => battery?.openReleases();
   setTimeout(() => {
     const latest = battery?.latestVersion?.();

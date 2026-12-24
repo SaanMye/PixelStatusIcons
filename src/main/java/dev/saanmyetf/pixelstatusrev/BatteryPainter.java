@@ -9,6 +9,14 @@ import static dev.saanmyetf.pixelstatusrev.BatteryVectors.*;
 final class BatteryPainter {
     private static final int SAVER = 0xffffc917;
     private static final int LOW = 0xffff0e01;
+    private static volatile float digitScale = 1f;
+    private static volatile boolean mono;
+
+    static void option(String key, int value) {
+        if (key.equals("digit_size")) digitScale = value == 1 ? .85f : value == 2 ? 1.15f : 1f;
+        else if (key.equals("mono")) mono = value == 1;
+    }
+
     private final Paint ink = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     private static Glyph attribution(boolean charging, boolean saver, boolean protecting) {
@@ -22,11 +30,24 @@ final class BatteryPainter {
         if (canvas == null || !Float.isFinite(width) || !Float.isFinite(height) || width < 4 || height < 4)
             return false;
         if (alpha == 0) return true;
+        float iconWidth = height * SLOT_WIDTH / BODY_HEIGHT;
+        float textWidth = width - iconWidth;
+        if (StatusMetrics.outside && showPercentage && level >= 0 && textWidth >= height) {
+            draw(canvas, rtl ? x + textWidth : x, y, iconWidth, height, level,
+                    charging, saver, protecting, tint, alpha, rtl, false);
+            color((StatusMetrics.monochrome(tint) & 0x00ffffff) != 0 ? Color.WHITE : Color.BLACK, alpha, 1);
+            ink.setTextSize(height * digitScale);
+            ink.setTextAlign(Paint.Align.CENTER);
+            ink.setFakeBoldText(true);
+            float center = rtl ? x + textWidth / 2 : x + iconWidth + textWidth / 2;
+            canvas.drawText(String.valueOf(level), center, y + height / 2 - (ink.ascent() + ink.descent()) / 2, ink);
+            return true;
+        }
         boolean darkBackground = (StatusMetrics.monochrome(tint) & 0x00ffffff) != 0;
         boolean low = level >= 0 && level <= 15;
-        boolean normalOnLight = !darkBackground && !charging && !saver && !low;
+        boolean normalOnLight = !darkBackground && (mono || !charging && !saver && !low);
         int foreground = darkBackground ? Color.WHITE : Color.BLACK;
-        int fill = saver ? SAVER : charging ? CHARGING_COLOR : low ? LOW : foreground;
+        int fill = mono ? foreground : saver ? SAVER : charging ? CHARGING_COLOR : low ? LOW : foreground;
         boolean digits = showPercentage || level < 0;
         float emptyAlpha = darkBackground ? (digits ? .55f : .45f) : (normalOnLight && digits ? .55f : .2f);
         float scale = Math.min(width / SLOT_WIDTH, height / BODY_HEIGHT);
@@ -50,7 +71,10 @@ final class BatteryPainter {
             }
             if (digits) {
                 color(normalOnLight ? Color.WHITE : Color.BLACK, alpha, normalOnLight ? .9f : .75f);
+                int text = canvas.save();
+                canvas.scale(digitScale, digitScale, BODY_WIDTH / 2f, BODY_HEIGHT / 2f);
                 paintDigits(canvas, level);
+                canvas.restoreToCount(text);
             }
             canvas.restoreToCount(body);
             paintEnd(canvas, rtl, level, attribution(charging, saver, protecting),

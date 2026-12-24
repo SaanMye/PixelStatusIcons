@@ -318,3 +318,19 @@ html[data-amoled="true"] { --bg: #000; --surface: #171215; --tile: #251d22; --to
 .settings-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 12px; }
 .settings-actions .text-button { min-height: 56px; border-radius: 19px; background: var(--tile); }
 .tested { margin: 12px 4px 0; font-size: .75rem; opacity: .75; }
+.option { min-height: 40px; padding: 0 10px; border: 0; border-radius: 14px; background: var(--primary); color: var(--on-primary, #000); font: inherit; font-weight: 700; }
+.chip-preview { width: 100%; min-height: 48px; margin-top: 6px; border: 0; border-radius: 30px; background: var(--chip, var(--tile)); color: var(--chip-text, var(--primary)); font: inherit; font-weight: 700; }
+/* Material 3 Expressive */
+.panel section, .panel fieldset { border-radius: 36px; }
+.panel h2 { font-size: 1.7rem; font-weight: 850; letter-spacing: -.02em; }
+.battery-setting { min-height: 72px; border-radius: 8px; margin-top: 0; }
+.battery-setting:first-of-type { border-radius: 26px 26px 8px 8px; margin-top: 8px; }
+.battery-setting + .battery-setting { margin-top: 3px; }
+.battery-setting:has(+ :not(.battery-setting)) { border-radius: 8px 8px 26px 26px; }
+.battery-setting.slider { flex-wrap: wrap; }
+.battery-setting input[type=range] { width: 100%; height: 36px; accent-color: var(--primary); }
+.option { min-height: 44px; border-radius: 22px; }
+button, select { transition: border-radius .35s cubic-bezier(.3, 1.6, .5, 1), transform .35s cubic-bezier(.3, 1.6, .5, 1); }
+button:active { border-radius: 12px; transform: scale(.96); }
+.settings-actions .text-button { min-height: 64px; border-radius: 32px; }
+@media (prefers-reduced-motion: reduce) { button, select { transition: none; } }

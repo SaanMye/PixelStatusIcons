@@ -1,0 +1,26 @@
+# Changelog
+
+## 4.0.0
+- Battery percentage inside or outside the icon
+- Battery icon size slider (10–20 dp)
+- Material 3 Expressive refresh of the app
+
+## 3.7.0
+- Battery percentage size and monochrome colors, applied live
+- In-app preview of the chip animation
+
+## 3.6.0
+- Save and open settings as a file; backups now include the icon and chip options
+- Restore defaults also resets the new options
+- The System tab lists hooks that failed on your firmware
+
+## 3.5.0
+- Turn Pixel network icons or the Pixel battery on and off
+- Charging chip speed and color
+- Monet is the default palette on new installs
+
+## 3.4
+- Live apply, settings copy/import, update notice, automatic releases and CI tests
+
+## 3.2 – 3.3
+- Charging chip fixed to run alongside the One UI animation, with a stock chip option

@@ -60,6 +60,9 @@ final class ChargingChipArtwork {
                     } else {
                         touched = frame;
                         face.activate(frame);
+                        int length = module.option("chip_ms");
+                        face.duration = length > 0 ? length : 500;
+                        face.dark = module.option("chip_dark") == 1;
                         face.expand();
                         status = "pixel";
                     }
@@ -120,6 +123,8 @@ final class ChargingChipArtwork {
         private final View box;
         private final BatteryArtwork battery;
         private ValueAnimator expansion;
+        int duration = 500;
+        boolean dark;
         private final View[] nativeContent;
         private final int[] visibility;
         private Drawable nativeBackground;
@@ -152,7 +157,7 @@ final class ChargingChipArtwork {
         void expand() {
             if (expansion != null) expansion.cancel();
             expansion = ValueAnimator.ofFloat(0f, 30f);
-            expansion.setDuration(500);
+            expansion.setDuration(duration);
             expansion.setInterpolator(new LinearInterpolator());
             expansion.addUpdateListener(animator -> {
                 float step = (float) animator.getAnimatedValue();
@@ -220,7 +225,7 @@ final class ChargingChipArtwork {
             float left = rtl ? bounds.left : bounds.right - width;
             capsule.set(left, bounds.top, left + width, bounds.bottom);
             float radius = bounds.height() / 2f;
-            fill.setColor(box.getContext().getColor(android.R.color.system_accent1_800));
+            fill.setColor(dark ? 0xff162100 : box.getContext().getColor(android.R.color.system_accent1_800));
             fill.setAlpha(Math.round(alpha * pillOpacity));
             canvas.drawRoundRect(capsule, radius, radius, fill);
             if (textOpacity <= 0f) return;

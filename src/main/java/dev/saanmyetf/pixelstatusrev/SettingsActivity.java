@@ -83,6 +83,7 @@ public final class SettingsActivity extends Activity {
         web.addJavascriptInterface(bridge, "LabPanel");
         web.addJavascriptInterface(bridge, "LabBattery");
         web.addJavascriptInterface(new LabSheets(this, web), "LabSheets");
+        checkLatest();
         web.loadUrl(START);
         if (StatusConfig.supported()) ModuleConnection.attach(this);
     }
@@ -101,6 +102,30 @@ public final class SettingsActivity extends Activity {
 
     StatusConfig desired() {
         return StatusConfig.read(prefs);
+    }
+
+    private volatile String latest = "";
+
+    // Só responde com o repositório público; sem rede ou com 404, nada muda na tela.
+    private void checkLatest() {
+        new Thread(() -> {
+            java.net.HttpURLConnection connection = null;
+            try {
+                connection = (java.net.HttpURLConnection) new java.net.URL(
+                        "https://api.github.com/repos/SaanMye/PixelStatusIcons/releases/latest").openConnection();
+                connection.setConnectTimeout(5000);
+                connection.setReadTimeout(5000);
+                if (connection.getResponseCode() != 200) return;
+                try (var in = connection.getInputStream()) {
+                    var body = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+                    latest = new JSONObject(body).optString("tag_name").replaceFirst("^v", "");
+                }
+            } catch (java.io.IOException | org.json.JSONException unavailable) {
+                latest = "";
+            } finally {
+                if (connection != null) connection.disconnect();
+            }
+        }).start();
     }
 
     private void sendToSystemUi(android.content.Intent intent) {
@@ -285,6 +310,7 @@ public final class SettingsActivity extends Activity {
                 return false;
             }
         }
+        @JavascriptInterface public String latestVersion() { return latest; }
         @JavascriptInterface public void openReleases() {
             runOnUiThread(() -> {
                 try {

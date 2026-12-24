@@ -68,6 +68,7 @@ window.LabLanguage = (() => {
     'Ver atualizações': ['Check releases', 'Ver actualizaciones'],
     'Ajustes copiados': ['Settings copied', 'Ajustes copiados'],
     'Nada válido para importar': ['Nothing valid to import', 'Nada válido para importar'],
+    'Nova versão disponível': ['New version available', 'Nueva versión disponible'],
     'Tema do app': ['App theme', 'Tema de la aplicación'],
     'Modo de exibição': ['Display mode', 'Modo de visualización'],
     'Claro': ['Light', 'Claro'],

@@ -51,6 +51,11 @@ jobs:
           export XPOSED_INTERFACE=$PWD/deps/interface.jar ANDROIDX_ANNOTATION=$PWD/deps/annotation.jar
           export SIGNING_DIR=$RUNNER_TEMP/signing
           bash build.sh
+      - name: Teste da interface
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+          node tests/check-browser.cjs out/*.apk
       - uses: actions/upload-artifact@v4
         with:
           name: PixelStatusIcons-apk

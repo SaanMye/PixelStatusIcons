@@ -32,13 +32,12 @@ Pixel Status Icons redraws the icons you look at all day. It runs as an LSPosed 
 <sub>Charging chip on the status bar</sub>
 </div>
 
-## New in 3.2
+## New in 3.4
 
-- One UI drives the charging chip’s entry and exit; the Pixel expansion runs alongside it
-- Optional switch to keep the stock One UI charging chip
-- Chip background follows your Material You colour
-- Bolt shown only while charging or full
-- Chip respects power saving and battery protection
+- Order, SIM mode and battery percentage apply instantly
+- Copy, import and restore settings
+- Notice when a newer release is available (the app asks GitHub on launch)
+- Automatic releases, with layout and interface tests in CI
 
 ## Highlights
 

@@ -525,6 +525,12 @@
     else showFeedback('Nada válido para importar');
   };
   get('open-releases').onclick = () => battery?.openReleases();
+  setTimeout(() => {
+    const latest = battery?.latestVersion?.();
+    if (latest && appVersion && latest.localeCompare(appVersion, undefined, { numeric: true }) > 0) {
+      get('open-releases').textContent = `${t('Nova versão disponível')}: ${latest}`;
+    }
+  }, 4000);
   get('reset-defaults').onclick = () => {
     if (battery?.resetDefaults()) location.reload();
     else showFeedback('Falha ao salvar a bateria');

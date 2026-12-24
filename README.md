@@ -12,6 +12,8 @@ Signal, Wi-Fi, network badges, battery and charging chip: one look, one app.
 ![LSPosed](https://img.shields.io/badge/LSPosed-module-2b2b33?style=for-the-badge)
 ![One UI 9](https://img.shields.io/badge/One_UI-9-1428a0?style=for-the-badge&logo=samsung&logoColor=white)
 
+[Screenshots](#screenshots) · [Features](#features) · [Requirements](#requirements) · [Install](#install) · [FAQ](#faq) · [Building](#building) · [Changelog](CHANGELOG.md)
+
 </div>
 
 Pixel Status Icons redraws the icons you look at all day. It runs as an LSPosed module scoped to System UI: nothing on the system partition is changed, and disabling the module brings stock One UI back.
@@ -29,37 +31,45 @@ Pixel Status Icons redraws the icons you look at all day. It runs as an LSPosed 
 </table>
 
 <img src="docs/screenshots/charging-chip.png" alt="Pixel charging chip" width="220"><br>
-<sub>Charging chip on the status bar</sub>
+<sub>Charging chip on the status bar. Screenshots taken on 3.2.3; newer options are not shown.</sub>
 </div>
 
-## New in 3.4
+## New in 4.0
 
-- Order, SIM mode and battery percentage apply instantly
-- Copy, import and restore settings
-- Notice when a newer release is available (the app asks GitHub on launch)
-- Automatic releases, with layout and interface tests in CI
+- Battery percentage **inside or outside** the icon
+- **Icon size slider**, 10 to 20 dp
+- **Material 3 Expressive** refresh of the app
 
-## Highlights
+## Features
 
 ### Signal and Wi-Fi
 
 - One or two SIMs, with automatic stacked signal
 - Network badges from G to 5G+, Wi-Fi connection animation, error and captive portal states
-- Choose whether signal or Wi-Fi comes first
+- Signal-first or Wi-Fi-first order
 
-### Battery
+### Battery and charging chip
 
 - Pixel capsule with charging, power saving and protection glyphs
-- Percentage can be hidden
+- Percentage: hidden, inside or outside, in three text sizes
+- State colors or monochrome, and adjustable icon size
+- Charging chip with selectable speed and color, or the stock One UI chip
 
 ### The app
 
 - Live preview for the status bar, notifications and expanded Quick Settings
-- System, light, dark and AMOLED themes; Lab Red, Monet or custom accent
-- Order, SIM mode and battery percentage apply instantly, no System UI restart
-- Restore defaults in one tap
-- Copy and import your settings, and jump to the latest releases
-- Diagnostics you can copy, and a System UI restart button
+- System, light, dark and AMOLED themes; Monet, Lab Red or a custom accent
+- Turn the Pixel network icons or the Pixel battery off independently
+- Back up settings to the clipboard or a file, or restore the defaults
+- Diagnostics, a list of hooks that failed on your firmware and a System UI restart button
+
+### When changes apply
+
+| Setting | Applies |
+|---|---|
+| Order, SIM mode, percentage visibility, text size, colors | Instantly |
+| Charging chip style, speed and color | Next time you plug in |
+| Icon size, percentage position, turning icons on or off | After restarting System UI |
 
 ## Requirements
 
@@ -71,6 +81,7 @@ Pixel Status Icons redraws the icons you look at all day. It runs as an LSPosed 
 | **Framework** | LSPosed with libxposed API 102 |
 | **Scope** | System UI |
 | **Languages** | English, Português, Español |
+| **Network** | Internet access, used only to check for a newer release on launch |
 
 ## Install
 
@@ -78,7 +89,7 @@ Pixel Status Icons redraws the icons you look at all day. It runs as an LSPosed 
 2. In LSPosed, enable **Pixel Status Icons Lab** for **System UI**.
 3. Open the app and tap **Restart System UI**.
 
-A build signed with a different key requires uninstalling the old one first, which removes its settings.
+To update, install the new APK over the old one and restart System UI. A build signed with a different key requires uninstalling the old one first, which removes its settings.
 
 ## FAQ
 
@@ -88,12 +99,21 @@ Check the System UI scope, restart System UI and read the status in the app.
 **The charging chip looks wrong**<br>
 Turn on **One UI charging chip** in the app. When reporting it, include the diagnostics (the `chip=` field) and the LSPosed log filtered by `PixelStatusLab`.
 
+**The battery icon is clipped or crowds its neighbors**<br>
+Lower the icon size, or move the percentage back inside, then restart System UI.
+
 **System UI keeps crashing**<br>
 Disable the module in LSPosed and open an issue with the log.
 
 ## Building
 
-GitHub Actions builds every push. Add a repository secret `SIGNING_PEM` containing your private key and certificate in PEM format. Push a `v*` tag to publish a release with the APK and its SHA-256. For local builds, set the variables listed at the top of `build.sh`.
+GitHub Actions runs the layout test, builds the APK and runs the interface test on pushes to `main`. Commits that only change documentation are skipped.
+
+1. Add a repository secret named `SIGNING_PEM` with your private key and certificate in PEM format. Never commit that file.
+2. Raise `versionName` and `versionCode` in `src/main/AndroidManifest.xml`.
+3. Push. If that version has no release yet, CI publishes one with the APK and its SHA-256.
+
+For local builds, set the variables listed at the top of `build.sh` and run it. `bash tests/run.sh` runs the layout test without an Android SDK.
 
 ## License
 

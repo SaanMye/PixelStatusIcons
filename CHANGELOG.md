@@ -1,4 +1,12 @@
+<div align="center">
+
 # Changelog
+
+**What changed in each version of Pixel Status Icons Lab.**
+
+[Back to the README](README.md) · [Releases](https://github.com/SaanMye/PixelStatusIcons/releases)
+
+</div>
 
 ## 4.0.0
 - Battery percentage inside or outside the icon
@@ -24,3 +32,4 @@
 
 ## 3.2 – 3.3
 - Charging chip fixed to run alongside the One UI animation, with a stock chip option
+- Bolt shown only while charging or full; the chip respects power saving and battery protection

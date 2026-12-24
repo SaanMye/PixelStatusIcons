@@ -57,8 +57,14 @@ jobs:
           path: out/*.apk
           if-no-files-found: error
       - name: Publicar release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
-        run: (cd out && sha256sum *.apk > SHA256SUMS)
-          gh release create "$GITHUB_REF_NAME" out/*.apk out/SHA256SUMS --generate-notes
+        run: |
+          version=$(sed -n 's/.*android:versionName="\([^"]*\)".*/\1/p' src/main/AndroidManifest.xml)
+          if gh release view "v$version" >/dev/null 2>&1; then
+            echo "A release v$version já existe"
+            exit 0
+          fi
+          (cd out && sha256sum *.apk > SHA256SUMS)
+          gh release create "v$version" out/*.apk out/SHA256SUMS --target "$GITHUB_SHA" --generate-notes

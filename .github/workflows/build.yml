@@ -1,5 +1,13 @@
 name: build
-on: [push, workflow_dispatch]
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags: ['v*']
+    paths-ignore: ['**.md', 'docs/**']
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: write
 jobs:
@@ -32,6 +40,8 @@ jobs:
           openssl pkey -in "$RUNNER_TEMP/all.pem" -out "$RUNNER_TEMP/signing/private.pem"
           openssl x509 -in "$RUNNER_TEMP/all.pem" -outform DER -out "$RUNNER_TEMP/signing/certificate.der"
           rm "$RUNNER_TEMP/all.pem"
+      - name: Testes
+        run: bash tests/run.sh
       - name: Compilar
         run: |
           export ANDROID_JAR=$(ls $ANDROID_HOME/platforms/android-37*/android.jar | head -1)
@@ -50,4 +60,5 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" out/*.apk --generate-notes
+        run: (cd out && sha256sum *.apk > SHA256SUMS)
+          gh release create "$GITHUB_REF_NAME" out/*.apk out/SHA256SUMS --generate-notes

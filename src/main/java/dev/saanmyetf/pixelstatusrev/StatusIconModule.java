@@ -109,8 +109,12 @@ public final class StatusIconModule extends XposedModule {
         try {
             context.registerReceiver(new BroadcastReceiver() {
                 @Override public void onReceive(Context ignored, Intent intent) {
-                    if (!"dev.saanmyetf.pixelstatusrev".equals(getSentFromPackage())
-                            || !intent.hasExtra(StatusConfig.KEY)) return;
+                    if (!"dev.saanmyetf.pixelstatusrev".equals(getSentFromPackage())) return;
+                    if (intent.hasExtra(ChargingChipArtwork.NATIVE_KEY)) {
+                        ChargingChipArtwork.nativeOverride =
+                                intent.getBooleanExtra(ChargingChipArtwork.NATIVE_KEY, false);
+                    }
+                    if (!intent.hasExtra(StatusConfig.KEY)) return;
                     StatusConfig next = StatusConfig.unpack(intent.getLongExtra(StatusConfig.KEY, 0));
                     if (next.revision() >= desired.revision()) {
                         desired = next;

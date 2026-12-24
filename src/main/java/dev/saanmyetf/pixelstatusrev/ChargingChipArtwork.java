@@ -22,6 +22,7 @@ final class ChargingChipArtwork {
     private static final String CHIP = StatusIconModule.SYSTEM_UI + ".statusbar.events.SamsungBatteryStatusChip";
     static final String NATIVE_KEY = "native_chip";
     static volatile String status = "aguardando";
+    static volatile Boolean nativeOverride;
     private static final PathInterpolator EXPAND = new PathInterpolator(0f, 0f, 0f, 1f);
     private static final int SIDE_PADDING_DP = 10;
     private final StatusIconModule module;
@@ -51,7 +52,9 @@ final class ChargingChipArtwork {
             try {
                 if (chain.getArg(0) instanceof View chip && background.get(chip) instanceof FrameLayout frame
                         && frame.getForeground() instanceof ChipFace face) {
-                    if (module.getRemotePreferences(StatusConfig.GROUP).getBoolean(NATIVE_KEY, false)) {
+                    Boolean stock = nativeOverride;
+                    if (stock != null ? stock
+                            : module.getRemotePreferences(StatusConfig.GROUP).getBoolean(NATIVE_KEY, false)) {
                         face.restore(frame);
                         status = "one-ui";
                     } else {

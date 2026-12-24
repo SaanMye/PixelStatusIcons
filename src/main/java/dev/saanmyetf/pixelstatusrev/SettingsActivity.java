@@ -103,6 +103,11 @@ public final class SettingsActivity extends Activity {
         return StatusConfig.read(prefs);
     }
 
+    private void sendToSystemUi(android.content.Intent intent) {
+        sendBroadcast(intent.setAction(StatusConfig.ACTION_APPLY).setPackage(StatusIconModule.SYSTEM_UI), null,
+                android.app.BroadcastOptions.makeBasic().setShareIdentityEnabled(true).toBundle());
+    }
+
     private synchronized boolean save(boolean wifi, StatusConfig.SimMode mode, boolean hide) {
         StatusConfig previous = desired();
         if (previous.wifiFirst() == wifi && previous.simMode() == mode && previous.hidePercent() == hide) return true;
@@ -110,10 +115,7 @@ public final class SettingsActivity extends Activity {
         boolean saved = prefs.edit().putLong(StatusConfig.KEY, new StatusConfig(revision, wifi, mode, hide).pack()).commit();
         if (saved) {
             ModuleConnection.submit(desired());
-            sendBroadcast(new android.content.Intent(StatusConfig.ACTION_APPLY)
-                            .setPackage(StatusIconModule.SYSTEM_UI)
-                            .putExtra(StatusConfig.KEY, desired().pack()), null,
-                    android.app.BroadcastOptions.makeBasic().setShareIdentityEnabled(true).toBundle());
+            sendToSystemUi(new android.content.Intent().putExtra(StatusConfig.KEY, desired().pack()));
         }
         return saved;
     }
@@ -264,6 +266,35 @@ public final class SettingsActivity extends Activity {
             boolean saved = save(defaults.wifiFirst(), defaults.simMode(), defaults.hidePercent());
             return saved && (!getNativeChip() || saveNativeChip(false));
         }
+        @JavascriptInterface public void exportSettings() {
+            String data = "PSI1:" + desired().pack() + ":" + (getNativeChip() ? 1 : 0) + ":" + getTheme();
+            runOnUiThread(() -> getSystemService(ClipboardManager.class)
+                    .setPrimaryClip(android.content.ClipData.newPlainText("Pixel Status Icons", data)));
+        }
+        @JavascriptInterface public synchronized boolean importSettings() {
+            try {
+                var clip = getSystemService(ClipboardManager.class).getPrimaryClip();
+                String[] part = clip.getItemAt(0).getText().toString().trim().split(":", 4);
+                if (part.length != 4 || !part[0].equals("PSI1")) return false;
+                StatusConfig config = StatusConfig.unpack(Long.parseLong(part[1]));
+                boolean saved = save(config.wifiFirst(), config.simMode(), config.hidePercent());
+                if (!part[3].isEmpty()) saved &= saveTheme(part[3]);
+                if (chipReady()) saved &= saveNativeChip(part[2].equals("1"));
+                return saved;
+            } catch (RuntimeException invalid) {
+                return false;
+            }
+        }
+        @JavascriptInterface public void openReleases() {
+            runOnUiThread(() -> {
+                try {
+                    startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
+                            android.net.Uri.parse("https://github.com/SaanMye/PixelStatusIcons/releases")));
+                } catch (android.content.ActivityNotFoundException noBrowser) {
+                    // Sem navegador, o botão não faz nada.
+                }
+            });
+        }
         @JavascriptInterface public boolean chipReady() {
             return ModuleConnection.service() != null;
         }
@@ -279,8 +310,11 @@ public final class SettingsActivity extends Activity {
         @JavascriptInterface public boolean saveNativeChip(boolean stock) {
             try {
                 var service = ModuleConnection.service();
-                return service != null && service.getRemotePreferences(StatusConfig.GROUP).edit()
+                boolean saved = service != null && service.getRemotePreferences(StatusConfig.GROUP).edit()
                         .putBoolean(ChargingChipArtwork.NATIVE_KEY, stock).commit();
+                if (saved) sendToSystemUi(new android.content.Intent()
+                        .putExtra(ChargingChipArtwork.NATIVE_KEY, stock));
+                return saved;
             } catch (RuntimeException unavailable) {
                 return false;
             }

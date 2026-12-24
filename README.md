@@ -16,6 +16,22 @@ Signal, Wi-Fi, network badges, battery and charging chip: one look, one app.
 
 Pixel Status Icons redraws the icons you look at all day. It runs as an LSPosed module scoped to System UI: nothing on the system partition is changed, and disabling the module brings stock One UI back.
 
+## Screenshots
+
+<div align="center">
+<table>
+<tr><th>Appearance</th><th>Theme</th><th>System</th></tr>
+<tr>
+<td><img src="docs/screenshots/appearance.png" alt="Appearance tab with live preview" width="260"></td>
+<td><img src="docs/screenshots/theme.png" alt="Theme tab" width="260"></td>
+<td><img src="docs/screenshots/system.png" alt="System tab with module status" width="260"></td>
+</tr>
+</table>
+
+<img src="docs/screenshots/charging-chip.png" alt="Pixel charging chip" width="220"><br>
+<sub>Charging chip on the status bar</sub>
+</div>
+
 ## New in 3.2
 
 - One UI drives the charging chip’s entry and exit; the Pixel expansion runs alongside it
@@ -43,6 +59,7 @@ Pixel Status Icons redraws the icons you look at all day. It runs as an LSPosed 
 - System, light, dark and AMOLED themes; Lab Red, Monet or custom accent
 - Order, SIM mode and battery percentage apply instantly, no System UI restart
 - Restore defaults in one tap
+- Copy and import your settings, and jump to the latest releases
 - Diagnostics you can copy, and a System UI restart button
 
 ## Requirements
@@ -77,6 +94,10 @@ Disable the module in LSPosed and open an issue with the log.
 ## Building
 
 GitHub Actions builds every push. Add a repository secret `SIGNING_PEM` containing your private key and certificate in PEM format. Push a `v*` tag to publish a release with the APK and its SHA-256. For local builds, set the variables listed at the top of `build.sh`.
+
+## License
+
+Source code is under the [MIT License](LICENSE). Icon artwork and vector data derived from third-party firmware are not covered by it.
 
 ## Credits
 

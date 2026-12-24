@@ -519,6 +519,12 @@
       showFeedback('Falha ao salvar a bateria');
     }
   };
+  get('export-settings').onclick = () => { battery?.exportSettings(); showFeedback('Ajustes copiados'); };
+  get('import-settings').onclick = () => {
+    if (battery?.importSettings()) location.reload();
+    else showFeedback('Nada válido para importar');
+  };
+  get('open-releases').onclick = () => battery?.openReleases();
   get('reset-defaults').onclick = () => {
     if (battery?.resetDefaults()) location.reload();
     else showFeedback('Falha ao salvar a bateria');

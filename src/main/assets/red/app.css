@@ -313,3 +313,5 @@ html[data-amoled="true"] { --bg: #000; --surface: #171215; --tile: #251d22; --to
 }
 .preview-charge .charge-pill { position: absolute; inset: 0; border-radius: 999px; opacity: 0; background: #162100 }
 .preview-charge .icon { position: relative; opacity: 0; width: 27px; height: 12px }
+
+.battery-setting + .battery-setting { margin-top: 6px; }

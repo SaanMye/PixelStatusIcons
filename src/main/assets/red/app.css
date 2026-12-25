@@ -342,3 +342,17 @@ button.option { border: 0; padding: 0 16px; background: var(--primary); color: v
 .menu button[aria-selected="true"]::after { content: "✓"; }
 @keyframes menu-in { from { opacity: 0; transform: scaleY(.7); } }
 @media (prefers-reduced-motion: reduce) { .menu { animation: none; } }
+/* Um toque de liquid glass */
+body { background-image: radial-gradient(60% 35% at 100% 0, color-mix(in srgb, var(--primary) 22%, transparent), transparent), radial-gradient(70% 40% at 0 55%, color-mix(in srgb, var(--primary) 14%, transparent), transparent); background-attachment: fixed; }
+.tabs, .card, .menu, .settings-actions .text-button, .chip-preview {
+  border: 1px solid color-mix(in srgb, #fff 12%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 16%, transparent), 0 8px 24px rgb(0 0 0 / 18%);
+}
+.tabs, .menu { backdrop-filter: blur(20px) saturate(1.6); }
+.tabs, .menu, .card { background-color: color-mix(in srgb, var(--tile) 62%, transparent); }
+.tab-indicator { box-shadow: inset 0 1px 0 rgb(255 255 255 / 45%), inset 0 -8px 14px rgb(255 255 255 / 12%); }
+/* Cantos iguais em todos os cartões de ajuste. */
+.battery-setting, .battery-setting:first-of-type, .battery-setting:has(+ :not(.battery-setting)) { border-radius: 20px; }
+.inactive { opacity: .4; pointer-events: none; }
+#restart-banner { position: fixed; left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 20; min-height: 56px; border: 0; border-radius: 28px; background: var(--primary); color: var(--on-primary); font: inherit; font-weight: 800; box-shadow: 0 10px 30px rgb(0 0 0 / 40%); }
+#restart-banner[hidden] { display: none; }

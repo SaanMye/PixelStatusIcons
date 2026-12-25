@@ -7,6 +7,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self';">
   <title>Pixel Status Icons Lab</title>
   <link rel="stylesheet" href="app.css">
+  <button type="button" id="restart-banner" hidden>Reiniciar a System UI para aplicar</button>
   <script src="i18n.js" defer></script>
   <script src="app.js" defer></script>
 </head>
@@ -102,41 +103,37 @@
           <p class="hint" id="layout-note" role="status"></p>
           <button type="button" id="apply-layout" class="tonal"></button>
         </div>
-        <fieldset>
-          <legend><svg class="icon" aria-hidden="true"><use href="#i-battery"/></svg>Bateria</legend>
-          <label class="list-item battery-setting">
+        <label class="list-item battery-setting"><div><strong>Ícones de rede Pixel</strong><span>Vale após reiniciar a System UI.</span></div><span class="switch"><input id="opt-icons" type="checkbox" role="switch"><span class="track" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span></span></label>
+      </section>
+      <section class="card" aria-labelledby="battery-title">
+        <div class="card-title"><span class="emblem"><svg class="icon" aria-hidden="true"><use href="#i-battery"/></svg></span><h2 id="battery-title">Bateria</h2></div>
+        <label class="list-item battery-setting"><div><strong>Bateria Pixel</strong><span>Vale após reiniciar a System UI.</span></div><span class="switch"><input id="opt-battery" type="checkbox" role="switch"><span class="track" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span></span></label>
+        <label class="list-item battery-setting">
             <div><strong>Ocultar porcentagem</strong><span>Mantém o preenchimento e o indicador de carga.</span></div>
             <span class="switch">
               <input id="hide-percent" type="checkbox" role="switch" aria-label="Ocultar porcentagem da bateria">
               <span class="track" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
             </span>
           </label>
-          <label class="list-item battery-setting">
+        <label class="list-item battery-setting"><div><strong>Posição da porcentagem</strong><span>Vale após reiniciar a System UI.</span></div><select id="opt-out" class="option"><option value="0">Dentro</option><option value="1">Fora</option></select></label>
+        <label class="list-item battery-setting"><div><strong>Tamanho da porcentagem</strong><span>Número dentro da bateria.</span></div><select id="opt-digit" class="option"><option value="1">Pequeno</option><option value="0">Normal</option><option value="2">Grande</option></select></label>
+        <label class="list-item battery-setting"><div><strong>Cores da bateria</strong><span>Cores por estado ou uma só.</span></div><select id="opt-mono" class="option"><option value="0">Por estado</option><option value="1">Monocromática</option></select></label>
+        <label class="list-item battery-setting slider"><div><strong>Tamanho do ícone</strong><span>Vale após reiniciar a System UI.</span></div><output id="dp-label" data-i18n-ignore></output><input id="opt-dp" type="range" min="10" max="20" step="1"></label>
+      </section>
+      <section class="card" aria-labelledby="chip-title">
+        <div class="card-title"><span class="emblem"><svg class="icon" aria-hidden="true"><use href="#i-battery-percent"/></svg></span><h2 id="chip-title">Chip de carga</h2></div>
+        <label class="list-item battery-setting">
             <div><strong>Chip de carga da One UI</strong><span>Desliga o chip Pixel ao conectar o carregador.</span></div>
             <span class="switch">
               <input id="native-chip" type="checkbox" role="switch" aria-label="Chip de carga da One UI">
               <span class="track" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
             </span>
           </label>
-          <label class="list-item battery-setting"><div><strong>Ícones de rede Pixel</strong><span>Vale após reiniciar a System UI.</span></div><span class="switch"><input id="opt-icons" type="checkbox" role="switch"><span class="track" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span></span></label>
-          <label class="list-item battery-setting"><div><strong>Bateria Pixel</strong><span>Vale após reiniciar a System UI.</span></div><span class="switch"><input id="opt-battery" type="checkbox" role="switch"><span class="track" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span></span></label>
-          <label class="list-item battery-setting"><div><strong>Velocidade do chip</strong><span>Duração da expansão.</span></div><select id="opt-chip-ms" class="option"><option value="300">Rápida</option><option value="0">Normal</option><option value="800">Lenta</option></select></label>
-          <label class="list-item battery-setting"><div><strong>Cor do chip</strong><span>Fundo do chip de carga.</span></div><select id="opt-chip-dark" class="option"><option value="0">Monet</option><option value="1">Verde escuro</option></select></label>
-          <label class="list-item battery-setting"><div><strong>Tamanho da porcentagem</strong><span>Número dentro da bateria.</span></div><select id="opt-digit" class="option"><option value="1">Pequeno</option><option value="0">Normal</option><option value="2">Grande</option></select></label>
-          <label class="list-item battery-setting"><div><strong>Cores da bateria</strong><span>Cores por estado ou uma só.</span></div><select id="opt-mono" class="option"><option value="0">Por estado</option><option value="1">Monocromática</option></select></label>
-          <label class="list-item battery-setting"><div><strong>Posição da porcentagem</strong><span>Vale após reiniciar a System UI.</span></div><select id="opt-out" class="option"><option value="0">Dentro</option><option value="1">Fora</option></select></label>
-          <label class="list-item battery-setting slider"><div><strong>Tamanho do ícone</strong><span>Vale após reiniciar a System UI.</span></div><output id="dp-label" data-i18n-ignore></output><input id="opt-dp" type="range" min="10" max="20" step="1"></label>
-          <button type="button" id="chip-preview" class="chip-preview">Prévia da animação do chip</button>
-          <div class="settings-actions">
-          <button type="button" id="reset-defaults" class="text-button">Restaurar padrões</button>
-          <button type="button" id="export-settings" class="text-button">Copiar ajustes</button>
-          <button type="button" id="import-settings" class="text-button">Importar ajustes copiados</button>
-          <button type="button" id="open-releases" class="text-button">Ver atualizações</button>
-            <button type="button" id="export-file" class="text-button">Salvar em arquivo</button>
-            <button type="button" id="import-file" class="text-button">Abrir arquivo</button>
-          </div>
-        </fieldset>
+        <label class="list-item battery-setting"><div><strong>Velocidade do chip</strong><span>Duração da expansão.</span></div><select id="opt-chip-ms" class="option"><option value="300">Rápida</option><option value="0">Normal</option><option value="800">Lenta</option></select></label>
+        <label class="list-item battery-setting"><div><strong>Cor do chip</strong><span>Fundo do chip de carga.</span></div><select id="opt-chip-dark" class="option"><option value="0">Monet</option><option value="1">Verde escuro</option></select></label>
+        <button type="button" id="chip-preview" class="chip-preview">Prévia da animação do chip</button>
       </section>
+      
     </div>
 
     <div id="theme" class="panel" role="tabpanel" aria-labelledby="tab-theme" hidden>
@@ -215,6 +212,17 @@
           </table>
         </div>
         <p class="hint">O diagnóstico registra os ícones observados. Abra a área desejada e atualize o status.</p>
+      </section>
+      <section class="card" aria-labelledby="backup-title">
+        <div class="card-title"><span class="emblem"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span><h2 id="backup-title">Backup e atualizações</h2></div>
+        <div class="settings-actions">
+          <button type="button" id="reset-defaults" class="text-button">Restaurar padrões</button>
+          <button type="button" id="export-settings" class="text-button">Copiar ajustes</button>
+          <button type="button" id="import-settings" class="text-button">Importar ajustes copiados</button>
+          <button type="button" id="open-releases" class="text-button">Ver atualizações</button>
+            <button type="button" id="export-file" class="text-button">Salvar em arquivo</button>
+            <button type="button" id="import-file" class="text-button">Abrir arquivo</button>
+          </div>
       </section>
       <section class="card" aria-labelledby="language-title">
         <h2 id="language-title">Idioma</h2>

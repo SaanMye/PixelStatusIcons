@@ -8,6 +8,16 @@
 
 </div>
 
+## 4.3.0
+- Settings grouped into status bar, battery and charging chip cards; backup moved to the System tab
+- Options with no effect are dimmed
+- One-tap System UI restart after changes that need it
+- Restore defaults asks for a second tap
+
+## 4.2.0
+- A touch of liquid glass on tabs, cards and buttons
+- Settings cards share the same corner radius
+
 ## 4.1.0
 - Choices open as an inline Material 3 list instead of Android dialogs
 - Internal cleanup of option handling and app messages

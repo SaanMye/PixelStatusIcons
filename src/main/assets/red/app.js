@@ -616,6 +616,35 @@
   setTimeout(loadSize, 1500);
   size.oninput = () => { get('dp-label').textContent = `${size.value} dp`; };
   size.onchange = () => { battery?.setOption?.('icon_dp', Number(size.value)); loadSize(); };
+  const rowOf = id => get(id).closest('label') || get(id);
+  // Esmaece o que não tem efeito com as escolhas atuais.
+  const syncDependencies = () => {
+    const batteryOff = !get('opt-battery').checked;
+    const hidden = get('hide-percent').checked;
+    const stock = get('native-chip').checked;
+    const set = (ids, inactive) => ids.forEach(id => {
+      rowOf(id).classList.toggle('inactive', inactive);
+      rowOf(id).setAttribute('aria-disabled', String(inactive));
+    });
+    set(['hide-percent', 'opt-mono', 'opt-dp'], batteryOff);
+    set(['opt-out', 'opt-digit'], batteryOff || hidden);
+    set(['native-chip'], batteryOff);
+    set(['opt-chip-ms', 'opt-chip-dark', 'chip-preview'], batteryOff || stock);
+  };
+  document.addEventListener('change', event => {
+    syncDependencies();
+    if (['opt-icons', 'opt-battery', 'opt-out', 'opt-dp'].includes(event.target.id)) get('restart-banner').hidden = false;
+  });
+  setTimeout(syncDependencies, 100);
+  setTimeout(syncDependencies, 1800);
+  get('restart-banner').onclick = () => {
+    if (get('restart').disabled) {
+      showFeedback('Reinício indisponível sem root');
+      return;
+    }
+    get('restart-banner').hidden = true;
+    get('restart').click();
+  };
   get('open-releases').onclick = () => battery?.openReleases();
   setTimeout(() => {
     const latest = battery?.latestVersion?.();
@@ -623,7 +652,14 @@
       get('open-releases').textContent = `${t('Nova versão disponível')}: ${latest}`;
     }
   }, 4000);
+  let armed = 0;
   get('reset-defaults').onclick = () => {
+    const button = get('reset-defaults');
+    if (!armed) {
+      button.textContent = t('Toque de novo para restaurar');
+      armed = setTimeout(() => { armed = 0; button.textContent = t('Restaurar padrões'); }, 3000);
+      return;
+    }
     if (battery?.resetDefaults()) location.reload();
     else showFeedback('Falha ao salvar a bateria');
   };

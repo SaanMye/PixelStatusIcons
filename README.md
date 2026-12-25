@@ -22,23 +22,24 @@ Pixel Status Icons redraws the icons you look at all day. It runs as an LSPosed 
 
 <div align="center">
 <table>
-<tr><th>Appearance</th><th>Theme</th><th>System</th></tr>
+<tr><th>Appearance</th><th>Settings</th><th>Credits</th></tr>
 <tr>
 <td><img src="docs/screenshots/appearance.png" alt="Appearance tab with live preview" width="260"></td>
-<td><img src="docs/screenshots/theme.png" alt="Theme tab" width="260"></td>
-<td><img src="docs/screenshots/system.png" alt="System tab with module status" width="260"></td>
+<td><img src="docs/screenshots/settings.png" alt="Battery and charging chip settings" width="260"></td>
+<td><img src="docs/screenshots/credits.png" alt="Credits sheet" width="260"></td>
 </tr>
 </table>
 
 <img src="docs/screenshots/charging-chip.png" alt="Pixel charging chip" width="220"><br>
-<sub>Charging chip on the status bar. Screenshots taken on 3.2.3; newer options are not shown.</sub>
+<sub>Charging chip on the status bar. Screenshots from version 4.0.0.</sub>
 </div>
 
-## New in 4.0
+## New in 4.3
 
-- Battery percentage **inside or outside** the icon
-- **Icon size slider**, 10 to 20 dp
-- **Material 3 Expressive** refresh of the app
+- Settings **grouped by subject**, with a one-tap restart when a change needs it
+- A touch of **liquid glass** on tabs, cards and buttons
+- Choices open as an **inline Material 3 list** instead of Android dialogs
+- Battery percentage inside or outside the icon, and an icon size slider
 
 ## Features
 

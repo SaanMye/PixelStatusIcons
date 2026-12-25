@@ -574,7 +574,7 @@
   };
   document.querySelectorAll('select.option').forEach(enhanceSelect);
 
-  const options = [['opt-icons', 'icons_off'], ['opt-battery', 'battery_off'], ['opt-chip-ms', 'chip_ms'], ['opt-chip-dark', 'chip_dark'], ['opt-digit', 'digit_size'], ['opt-mono', 'mono'], ['opt-out', 'percent_out'], ['opt-style', 'style']];
+  const options = [['opt-icons', 'icons_off'], ['opt-battery', 'battery_off'], ['opt-chip-ms', 'chip_ms'], ['opt-chip-dark', 'chip_dark'], ['opt-digit', 'digit_size'], ['opt-mono', 'mono'], ['opt-out', 'percent_out']];
   options.forEach(([id, key]) => {
     const field = get(id);
     const toggle = field.type === 'checkbox';
@@ -728,6 +728,46 @@
     row.append(name, actions);
     return row;
   }));
+  // Liquid glass: um mapa de deslocamento curva o fundo perto da borda (só Chromium).
+  const SVG = 'http://www.w3.org/2000/svg';
+  const lens = (element, id) => {
+    const host = document.createElementNS(SVG, 'svg');
+    host.setAttribute('width', '0');
+    host.setAttribute('height', '0');
+    host.style.position = 'absolute';
+    document.body.append(host);
+    new ResizeObserver(() => {
+      const w = element.offsetWidth, h = element.offsetHeight, edge = 14;
+      if (!w || !h) return;
+      const map = `<svg xmlns="${SVG}" width="${w}" height="${h}"><linearGradient id="x"><stop stop-color="#000"/><stop offset="1" stop-color="#f00"/></linearGradient><linearGradient id="y" x2="0" y2="1"><stop stop-color="#000"/><stop offset="1" stop-color="#00f"/></linearGradient><rect width="${w}" height="${h}" fill="url(#x)"/><rect width="${w}" height="${h}" fill="url(#y)" style="mix-blend-mode:difference"/><rect x="${edge}" y="${edge}" width="${w - edge * 2}" height="${h - edge * 2}" rx="${h / 2 - edge}" fill="#808080" style="filter:blur(${edge / 2}px)"/></svg>`;
+      host.innerHTML = `<filter id="${id}" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%"><feImage href="data:image/svg+xml,${encodeURIComponent(map)}" width="${w}" height="${h}" result="map"/><feDisplacementMap in="SourceGraphic" in2="map" scale="-48" xChannelSelector="R" yChannelSelector="B"/></filter>`;
+      element.style.setProperty('--lens', `url(#${id})`);
+    }).observe(element);
+  };
+  const dock = tabs[0].parentElement;
+  lens(dock, 'lens-dock');
+  lens(get('restart-banner'), 'lens-capsule');
+
+  // Arrastar a dock troca de aba sem precisar tocar em cada uma.
+  let press = null;
+  dock.addEventListener('pointerdown', event => {
+    if (theme.dock) press = { x: event.clientX, moved: false };
+  });
+  dock.addEventListener('pointermove', event => {
+    if (!press) return;
+    if (!press.moved) {
+      if (Math.abs(event.clientX - press.x) < 8) return;
+      press.moved = true;
+      dock.setPointerCapture(event.pointerId);
+      dock.classList.add('dragging');
+    }
+    const box = dock.getBoundingClientRect();
+    const index = Math.floor((event.clientX - box.left) / box.width * tabs.length);
+    selectTab(Math.max(0, Math.min(tabs.length - 1, index)));
+  });
+  const release = () => { press = null; dock.classList.remove('dragging'); };
+  dock.addEventListener('pointerup', release);
+  dock.addEventListener('pointercancel', release);
   get('open-releases').onclick = () => battery?.openReleases();
   setTimeout(() => {
     const latest = battery?.latestVersion?.();

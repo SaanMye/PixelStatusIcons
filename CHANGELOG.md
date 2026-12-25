@@ -8,6 +8,12 @@
 
 </div>
 
+## 4.6.0
+- Liquid glass with edge refraction on the floating dock and restart capsule
+- Drag across the dock to switch tabs
+- Removed the tap highlight and text selection
+- Removed the ring and circle battery shapes
+
 ## 4.5.0
 - Ring and circle battery shapes, applied live
 - Three settings profiles

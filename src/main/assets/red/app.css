@@ -382,3 +382,19 @@ html[data-motion="calm"] *, html[data-motion="calm"] *::before { animation: none
 @media (prefers-reduced-motion: reduce) { .panel > .card, .m3-loader { animation: none !important; } }
 .profile-actions { display: flex; gap: 6px; }
 .profile-actions button:disabled { opacity: .4; }
+/* Sem realce azul nem seleção de texto, como num app nativo */
+* { -webkit-tap-highlight-color: transparent; }
+body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+input, textarea { -webkit-user-select: text; user-select: text; }
+.list-item:focus-within:not(:has(:focus-visible)) { outline: none; }
+/* Liquid glass no estilo da Apple: fundo quase limpo, refração e brilho nas bordas */
+html[data-dock="true"]:not([data-glass="off"]) .tabs, html:not([data-glass="off"]) #restart-banner {
+  background-color: color-mix(in srgb, var(--tile) 24%, transparent);
+  -webkit-backdrop-filter: var(--lens, ) blur(3px) saturate(1.8) brightness(1.08);
+  backdrop-filter: var(--lens, ) blur(3px) saturate(1.8) brightness(1.08);
+  border: 1px solid rgb(255 255 255 / 18%);
+  box-shadow: inset 1px 1px 1px rgb(255 255 255 / 55%), inset -1px -1px 1px rgb(255 255 255 / 30%), inset 0 0 14px rgb(255 255 255 / 14%), 0 10px 34px rgb(0 0 0 / 32%);
+}
+html[data-dock="true"] .tabs { touch-action: none; }
+.tab-indicator { transition: transform .45s cubic-bezier(.3, 1.45, .5, 1), scale .3s cubic-bezier(.3, 1.7, .5, 1); }
+.tabs.dragging .tab-indicator { scale: 1.12 1.18; }

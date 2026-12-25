@@ -372,6 +372,15 @@ public final class SettingsActivity extends Activity {
                 return false;
             }
         }
+        @JavascriptInterface public boolean saveProfile(int slot) {
+            return slot >= 1 && slot <= 3 && prefs.edit().putString("profile_" + slot, settingsText()).commit();
+        }
+        @JavascriptInterface public boolean hasProfile(int slot) {
+            return prefs.contains("profile_" + slot);
+        }
+        @JavascriptInterface public boolean loadProfile(int slot) {
+            return applySettings(prefs.getString("profile_" + slot, ""));
+        }
         @JavascriptInterface public void exportFile() {
             pendingExport = settingsText();
             pickFile(android.content.Intent.ACTION_CREATE_DOCUMENT, EXPORT_REQUEST);

@@ -89,7 +89,10 @@
         mode: modes.some(button => button.dataset.mode === saved.mode) ? saved.mode : defaults.mode,
         palette: palettes.some(button => button.dataset.palette === saved.palette) ? saved.palette : defaults.palette,
         color: validHex.test(saved.color) ? saved.color : defaults.color,
-        previewLight: saved.previewLight === true
+        previewLight: saved.previewLight === true,
+        dock: saved.dock === true,
+        glass: ['soft', 'strong', 'off'].includes(saved.glass) ? saved.glass : 'soft',
+        motion: saved.motion === 'calm' ? 'calm' : 'expressive'
       };
     } catch { return { ...defaults }; }
   }
@@ -571,7 +574,7 @@
   };
   document.querySelectorAll('select.option').forEach(enhanceSelect);
 
-  const options = [['opt-icons', 'icons_off'], ['opt-battery', 'battery_off'], ['opt-chip-ms', 'chip_ms'], ['opt-chip-dark', 'chip_dark'], ['opt-digit', 'digit_size'], ['opt-mono', 'mono'], ['opt-out', 'percent_out']];
+  const options = [['opt-icons', 'icons_off'], ['opt-battery', 'battery_off'], ['opt-chip-ms', 'chip_ms'], ['opt-chip-dark', 'chip_dark'], ['opt-digit', 'digit_size'], ['opt-mono', 'mono'], ['opt-out', 'percent_out'], ['opt-style', 'style']];
   options.forEach(([id, key]) => {
     const field = get(id);
     const toggle = field.type === 'checkbox';
@@ -637,14 +640,94 @@
   });
   setTimeout(syncDependencies, 100);
   setTimeout(syncDependencies, 1800);
-  get('restart-banner').onclick = () => {
+  // Preferências visuais: dock, vidro e movimento.
+  const applyLook = () => {
+    const root = document.documentElement.dataset;
+    root.dock = String(theme.dock === true);
+    root.glass = theme.glass || 'soft';
+    root.motion = theme.motion || 'expressive';
+    get('look-dock').checked = theme.dock === true;
+    ['glass', 'motion'].forEach(name => {
+      get(`look-${name}`).value = root[name];
+      get(`look-${name}`).dispatchEvent(new Event('sync'));
+    });
+  };
+  get('look-dock').onchange = event => { setTheme({ dock: event.target.checked }); applyLook(); };
+  get('look-glass').onchange = event => { setTheme({ glass: event.target.value }); applyLook(); };
+  get('look-motion').onchange = event => { setTheme({ motion: event.target.value }); applyLook(); };
+  applyLook();
+
+  // Cápsula de reinício: toque reinicia, arrasto em qualquer direção dispensa.
+  const capsule = get('restart-banner');
+  let start = null;
+  const settle = () => { capsule.style.transform = ''; capsule.style.opacity = ''; start = null; };
+  const restartNow = () => {
     if (get('restart').disabled) {
       showFeedback('Reinício indisponível sem root');
       return;
     }
-    get('restart-banner').hidden = true;
+    capsule.hidden = true;
     get('restart').click();
   };
+  capsule.onpointerdown = event => {
+    start = { x: event.clientX, y: event.clientY };
+    capsule.setPointerCapture(event.pointerId);
+  };
+  capsule.onpointermove = event => {
+    if (!start) return;
+    const x = event.clientX - start.x, y = event.clientY - start.y;
+    capsule.style.transform = `translate(${x}px, ${y}px)`;
+    capsule.style.opacity = String(Math.max(.25, 1 - Math.hypot(x, y) / 220));
+  };
+  capsule.onpointercancel = settle;
+  capsule.onpointerup = event => {
+    if (!start) return;
+    const x = event.clientX - start.x, y = event.clientY - start.y;
+    const distance = Math.hypot(x, y);
+    if (distance < 8) { settle(); restartNow(); return; }
+    if (distance < 70) { settle(); return; }
+    const gone = capsule.animate([{ transform: capsule.style.transform },
+      { transform: `translate(${x * 4}px, ${y * 4}px)`, opacity: 0 }], { duration: 220, easing: 'ease-in' });
+    gone.onfinish = () => { capsule.hidden = true; settle(); };
+  };
+  capsule.onkeydown = event => {
+    if (event.key === 'Enter' || event.key === ' ') restartNow();
+    if (event.key === 'Escape') capsule.hidden = true;
+  };
+  // Três perfis, gerados a partir da mesma lista.
+  get('profiles').append(...[1, 2, 3].map(slot => {
+    const row = document.createElement('div');
+    row.className = 'list-item battery-setting';
+    const name = document.createElement('strong');
+    name.setAttribute('data-i18n-ignore', '');
+    const actions = document.createElement('span');
+    actions.className = 'profile-actions';
+    const button = (label, run) => {
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'option';
+      item.textContent = label;
+      item.onclick = run;
+      actions.append(item);
+      return item;
+    };
+    button('Salvar', () => {
+      showFeedback(battery?.saveProfile(slot) ? 'Perfil salvo' : 'Nada válido para importar');
+      refresh();
+    });
+    const apply = button('Aplicar', () => {
+      if (battery?.loadProfile(slot)) location.reload();
+      else showFeedback('Nada válido para importar');
+    });
+    const refresh = () => {
+      name.textContent = `${t('Perfil')} ${slot}`;
+      apply.disabled = !battery?.hasProfile?.(slot);
+    };
+    refresh();
+    setTimeout(refresh, 1000);
+    row.append(name, actions);
+    return row;
+  }));
   get('open-releases').onclick = () => battery?.openReleases();
   setTimeout(() => {
     const latest = battery?.latestVersion?.();

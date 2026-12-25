@@ -7,7 +7,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self';">
   <title>Pixel Status Icons Lab</title>
   <link rel="stylesheet" href="app.css">
-  <button type="button" id="restart-banner" hidden>Reiniciar a System UI para aplicar</button>
+  <div id="restart-banner" role="button" tabindex="0" hidden><span class="m3-loader" aria-hidden="true"></span><span>Reiniciar System UI</span></div>
   <script src="i18n.js" defer></script>
   <script src="app.js" defer></script>
 </head>
@@ -117,6 +117,7 @@
           </label>
         <label class="list-item battery-setting"><div><strong>Posição da porcentagem</strong><span>Vale após reiniciar a System UI.</span></div><select id="opt-out" class="option"><option value="0">Dentro</option><option value="1">Fora</option></select></label>
         <label class="list-item battery-setting"><div><strong>Tamanho da porcentagem</strong><span>Número dentro da bateria.</span></div><select id="opt-digit" class="option"><option value="1">Pequeno</option><option value="0">Normal</option><option value="2">Grande</option></select></label>
+        <label class="list-item battery-setting"><div><strong>Formato da bateria</strong><span>O círculo cheio não mostra número.</span></div><select id="opt-style" class="option"><option value="0">Cápsula</option><option value="1">Anel</option><option value="2">Círculo</option></select></label>
         <label class="list-item battery-setting"><div><strong>Cores da bateria</strong><span>Cores por estado ou uma só.</span></div><select id="opt-mono" class="option"><option value="0">Por estado</option><option value="1">Monocromática</option></select></label>
         <label class="list-item battery-setting slider"><div><strong>Tamanho do ícone</strong><span>Vale após reiniciar a System UI.</span></div><output id="dp-label" data-i18n-ignore></output><input id="opt-dp" type="range" min="10" max="20" step="1"></label>
       </section>
@@ -142,6 +143,12 @@
         <h2 id="theme-title">Tema do app</h2>
         <div class="swatches" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
       </section>
+      <section class="card" aria-labelledby="look-title">
+        <h2 id="look-title">Visuais</h2>
+        <label class="list-item battery-setting"><div><strong>Dock flutuante</strong><span>Troque de aba numa barra inferior.</span></div><span class="switch"><input id="look-dock" type="checkbox" role="switch"><span class="track" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span></span></label>
+        <label class="list-item battery-setting"><div><strong>Liquid glass</strong><span>Intensidade do vidro.</span></div><select id="look-glass" class="option"><option value="soft">Suave</option><option value="strong">Forte</option><option value="off">Desligado</option></select></label>
+        <label class="list-item battery-setting"><div><strong>Animações</strong><span>Movimento da interface.</span></div><select id="look-motion" class="option"><option value="expressive">Expressivas</option><option value="calm">Calmas</option></select></label>
+        </section>
       <section class="card" aria-labelledby="display-title">
         <h2 id="display-title">Modo de exibição</h2>
         <div class="segmented modes" role="group" aria-label="Modo de exibição">
@@ -223,6 +230,10 @@
             <button type="button" id="export-file" class="text-button">Salvar em arquivo</button>
             <button type="button" id="import-file" class="text-button">Abrir arquivo</button>
           </div>
+      </section>
+      <section class="card" aria-labelledby="profiles-title">
+        <h2 id="profiles-title">Perfis</h2>
+        <div id="profiles"></div>
       </section>
       <section class="card" aria-labelledby="language-title">
         <h2 id="language-title">Idioma</h2>

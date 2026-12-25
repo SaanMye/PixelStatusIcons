@@ -11,10 +11,12 @@ final class BatteryPainter {
     private static final int LOW = 0xffff0e01;
     private static volatile float digitScale = 1f;
     private static volatile boolean mono;
+    private static volatile int style; // 0 cápsula, 1 anel, 2 círculo
 
     static void option(String key, int value) {
         if (key.equals("digit_size")) digitScale = value == 1 ? .85f : value == 2 ? 1.15f : 1f;
         else if (key.equals("mono")) mono = value == 1;
+        else if (key.equals("style")) style = value;
     }
 
     private final Paint ink = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -48,6 +50,10 @@ final class BatteryPainter {
         boolean normalOnLight = !darkBackground && (mono || !charging && !saver && !low);
         int foreground = darkBackground ? Color.WHITE : Color.BLACK;
         int fill = mono ? foreground : saver ? SAVER : charging ? CHARGING_COLOR : low ? LOW : foreground;
+        if (style != 0) {
+            drawRound(canvas, x, y, width, height, level, charging, foreground, fill, alpha, showPercentage);
+            return true;
+        }
         boolean digits = showPercentage || level < 0;
         float emptyAlpha = darkBackground ? (digits ? .55f : .45f) : (normalOnLight && digits ? .55f : .2f);
         float scale = Math.min(width / SLOT_WIDTH, height / BODY_HEIGHT);
@@ -87,6 +93,34 @@ final class BatteryPainter {
 
     private void body(Canvas canvas) {
         canvas.drawRoundRect(0, 0, BODY_WIDTH, BODY_HEIGHT, BODY_RADIUS, BODY_RADIUS, ink);
+    }
+
+    private void drawRound(Canvas canvas, float x, float y, float width, float height, int level,
+            boolean charging, int foreground, int fill, int alpha, boolean showPercentage) {
+        boolean ring = style == 1;
+        float size = Math.min(width, height * 1.2f);
+        float stroke = size * .16f;
+        float inset = ring ? stroke / 2 : 0;
+        float left = x + (width - size) / 2 + inset, top = y + (height - size) / 2 + inset;
+        float side = size - inset * 2;
+        ink.setStyle(ring ? Paint.Style.STROKE : Paint.Style.FILL);
+        ink.setStrokeWidth(stroke);
+        color(foreground, alpha, .3f);
+        canvas.drawArc(left, top, left + side, top + side, -90, 360, !ring, ink);
+        color(fill, alpha, 1);
+        canvas.drawArc(left, top, left + side, top + side, -90, 3.6f * Math.max(0, Math.min(level, 100)), !ring, ink);
+        ink.setStyle(Paint.Style.FILL);
+        if (!ring) return;
+        float cx = left + side / 2, cy = top + side / 2;
+        color(foreground, alpha, 1);
+        if (showPercentage && level >= 0) {
+            ink.setTextSize(size * (level == 100 ? .38f : .48f) * digitScale);
+            ink.setTextAlign(Paint.Align.CENTER);
+            ink.setFakeBoldText(true);
+            canvas.drawText(String.valueOf(level), cx, cy - (ink.ascent() + ink.descent()) / 2, ink);
+        } else if (charging) {
+            canvas.drawCircle(cx, cy, size * .14f, ink);
+        }
     }
 
     private void color(int color, int alpha, float multiplier) {

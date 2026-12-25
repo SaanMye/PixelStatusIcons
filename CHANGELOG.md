@@ -8,6 +8,15 @@
 
 </div>
 
+## 4.5.0
+- Ring and circle battery shapes, applied live
+- Three settings profiles
+
+## 4.4.0
+- Small floating restart capsule with a Material 3 loader; swipe it in any direction to dismiss
+- Optional floating dock for switching tabs
+- Liquid glass intensity and animation style settings
+
 ## 4.3.0
 - Settings grouped into status bar, battery and charging chip cards; backup moved to the System tab
 - Options with no effect are dimmed

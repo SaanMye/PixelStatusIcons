@@ -92,7 +92,8 @@
         previewLight: saved.previewLight === true,
         dock: saved.dock === true,
         glass: ['soft', 'strong', 'off'].includes(saved.glass) ? saved.glass : 'soft',
-        motion: saved.motion === 'calm' ? 'calm' : 'expressive'
+        motion: saved.motion === 'calm' ? 'calm' : 'expressive',
+        tab: [0, 1, 2].includes(saved.tab) ? saved.tab : 0
       };
     } catch { return { ...defaults }; }
   }
@@ -205,6 +206,13 @@
     if (!direction) return;
     activeTab = index;
     tabs[0].parentElement.dataset.selected = index;
+    if (theme.motion !== 'calm') {
+      animate(tabs[0].parentElement.querySelector('.tab-indicator'),
+        [{ scale: '1 1' }, { scale: '1.2 .84' }, { scale: '.94 1.08' }, { scale: '1 1' }], 420);
+      const icon = tabs[index].querySelector('.icon');
+      if (icon) animate(icon, [{ scale: 1, rotate: '0deg' }, { scale: 1.35, rotate: '-10deg' }, { scale: 1, rotate: '0deg' }], 380);
+    }
+    window.LabBattery?.haptic?.();
     tabs.forEach((tab, i) => {
       const selected = index === i;
       tab.setAttribute('aria-selected', String(selected));
@@ -748,26 +756,43 @@
   lens(dock, 'lens-dock');
   lens(get('restart-banner'), 'lens-capsule');
 
-  // Arrastar a dock troca de aba sem precisar tocar em cada uma.
+  // O marcador segue o dedo; a aba muda ao cruzar cada terço e encaixa ao soltar.
+  const marker = dock.querySelector('.tab-indicator');
   let press = null;
   dock.addEventListener('pointerdown', event => {
-    if (theme.dock) press = { x: event.clientX, moved: false };
+    if (theme.dock) press = { x: event.clientX, moved: false, frame: 0 };
   });
   dock.addEventListener('pointermove', event => {
     if (!press) return;
     if (!press.moved) {
-      if (Math.abs(event.clientX - press.x) < 8) return;
+      if (Math.abs(event.clientX - press.x) < 6) return;
       press.moved = true;
       dock.setPointerCapture(event.pointerId);
       dock.classList.add('dragging');
     }
-    const box = dock.getBoundingClientRect();
-    const index = Math.floor((event.clientX - box.left) / box.width * tabs.length);
-    selectTab(Math.max(0, Math.min(tabs.length - 1, index)));
+    press.last = event.clientX;
+    press.frame ||= requestAnimationFrame(() => {
+      if (!press) return;
+      press.frame = 0;
+      const box = dock.getBoundingClientRect();
+      const width = marker.offsetWidth;
+      const offset = Math.max(0, Math.min(box.width - width - 8, press.last - box.left - width / 2 - 4));
+      marker.style.translate = `${offset}px 0`;
+      selectTab(Math.round(offset / (box.width - width - 8) * (tabs.length - 1)));
+    });
   });
-  const release = () => { press = null; dock.classList.remove('dragging'); };
+  const release = () => {
+    if (press?.frame) cancelAnimationFrame(press.frame);
+    const moved = press?.moved;
+    press = null;
+    dock.classList.remove('dragging');
+    marker.style.translate = '';
+    if (moved) setTheme({ tab: activeTab });
+  };
   dock.addEventListener('pointerup', release);
   dock.addEventListener('pointercancel', release);
+  tabs.forEach((tab, i) => tab.addEventListener('click', () => setTheme({ tab: i })));
+  if (theme.tab) selectTab(theme.tab);
   get('open-releases').onclick = () => battery?.openReleases();
   setTimeout(() => {
     const latest = battery?.latestVersion?.();

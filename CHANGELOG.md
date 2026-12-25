@@ -8,6 +8,11 @@
 
 </div>
 
+## 4.7.0
+- The dock marker follows your finger and snaps into place
+- Liquid glass tab marker with a squash animation
+- Haptic tick on tab change; the last tab is remembered
+
 ## 4.6.0
 - Liquid glass with edge refraction on the floating dock and restart capsule
 - Drag across the dock to switch tabs

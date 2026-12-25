@@ -34,8 +34,9 @@ Pixel Status Icons redraws the icons you look at all day. It runs as an LSPosed 
 <sub>Charging chip on the status bar. Screenshots from version 4.0.0.</sub>
 </div>
 
-## New in 4.6
+## New in 4.7
 
+- Fluid **dock dragging** with a liquid glass marker and haptic feedback
 - **Liquid glass** refraction and a draggable floating dock
 - Three settings **profiles**
 - Optional **floating dock**, glass intensity and animation style

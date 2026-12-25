@@ -396,5 +396,12 @@ html[data-dock="true"]:not([data-glass="off"]) .tabs, html:not([data-glass="off"
   box-shadow: inset 1px 1px 1px rgb(255 255 255 / 55%), inset -1px -1px 1px rgb(255 255 255 / 30%), inset 0 0 14px rgb(255 255 255 / 14%), 0 10px 34px rgb(0 0 0 / 32%);
 }
 html[data-dock="true"] .tabs { touch-action: none; }
-.tab-indicator { transition: transform .45s cubic-bezier(.3, 1.45, .5, 1), scale .3s cubic-bezier(.3, 1.7, .5, 1); }
+.tab-indicator { transition: translate .5s cubic-bezier(.25, 1.4, .4, 1), scale .3s cubic-bezier(.3, 1.7, .5, 1); }
+.tabs.dragging .tab-indicator { transition: scale .25s cubic-bezier(.3, 1.7, .5, 1); }
 .tabs.dragging .tab-indicator { scale: 1.12 1.18; }
+/* Marcador da aba em liquid glass */
+html:not([data-glass="off"]) .tab-indicator {
+  background: linear-gradient(160deg, rgb(255 255 255 / 34%), transparent 45%, rgb(255 255 255 / 14%)), color-mix(in srgb, var(--accent) 62%, transparent);
+  border: 1px solid rgb(255 255 255 / 34%);
+  box-shadow: inset 1px 1px 1px rgb(255 255 255 / 70%), inset -1px -1px 1px rgb(255 255 255 / 35%), inset 0 0 12px rgb(255 255 255 / 22%), 0 4px 14px rgb(0 0 0 / 22%);
+}

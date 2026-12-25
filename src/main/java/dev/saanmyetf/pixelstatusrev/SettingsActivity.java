@@ -372,6 +372,9 @@ public final class SettingsActivity extends Activity {
                 return false;
             }
         }
+        @JavascriptInterface public void haptic() {
+            runOnUiThread(() -> web.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK));
+        }
         @JavascriptInterface public boolean saveProfile(int slot) {
             return slot >= 1 && slot <= 3 && prefs.edit().putString("profile_" + slot, settingsText()).commit();
         }

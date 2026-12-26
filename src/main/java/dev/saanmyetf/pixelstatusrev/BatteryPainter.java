@@ -15,6 +15,7 @@ final class BatteryPainter {
     static void option(String key, int value) {
         if (key.equals("digit_size")) digitScale = value == 1 ? .85f : value == 2 ? 1.15f : 1f;
         else if (key.equals("mono")) mono = value == 1;
+        else if (key.equals("light_icons")) StatusMetrics.lightMode = value;
     }
 
     private final Paint ink = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -47,6 +48,7 @@ final class BatteryPainter {
         boolean low = level >= 0 && level <= 15;
         boolean normalOnLight = !darkBackground && (mono || !charging && !saver && !low);
         int foreground = darkBackground ? Color.WHITE : Color.BLACK;
+        if (!darkBackground) alpha = StatusMetrics.darkAlpha(alpha);
         int fill = mono ? foreground : saver ? SAVER : charging ? CHARGING_COLOR : low ? LOW : foreground;
         boolean digits = showPercentage || level < 0;
         float emptyAlpha = darkBackground ? (digits ? .55f : .45f) : (normalOnLight && digits ? .55f : .2f);

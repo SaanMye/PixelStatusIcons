@@ -362,6 +362,7 @@
     for (const id of ['refresh','diagnostic']) get(id).disabled = state.busy || !supportsIcons;
     get('restart').disabled = state.busy || !granted || !supportsIcons || !state.remoteSaved;
     renderPending(granted);
+    get('share-diagnostics').dataset.text = state.diagnostic || '';
     const missing = /missing=(\S*) chip=/.exec(state.diagnostic || '')?.[1];
     get('hook-status').textContent = missing === undefined ? ''
       : missing ? `${t('Falhas neste firmware')}: ${missing.split(',').join(', ')}` : t('Todos os recursos carregaram.');
@@ -582,7 +583,7 @@
   };
   document.querySelectorAll('select.option').forEach(enhanceSelect);
 
-  const options = [['opt-icons', 'icons_off'], ['opt-battery', 'battery_off'], ['opt-chip-ms', 'chip_ms'], ['opt-chip-dark', 'chip_dark'], ['opt-digit', 'digit_size'], ['opt-mono', 'mono'], ['opt-out', 'percent_out']];
+  const options = [['opt-icons', 'icons_off'], ['opt-battery', 'battery_off'], ['opt-chip-ms', 'chip_ms'], ['opt-chip-dark', 'chip_dark'], ['opt-digit', 'digit_size'], ['opt-mono', 'mono'], ['opt-out', 'percent_out'], ['opt-light', 'light_icons']];
   options.forEach(([id, key]) => {
     const field = get(id);
     const toggle = field.type === 'checkbox';
@@ -793,6 +794,11 @@
   dock.addEventListener('pointercancel', release);
   tabs.forEach((tab, i) => tab.addEventListener('click', () => setTheme({ tab: i })));
   if (theme.tab) selectTab(theme.tab);
+  get('share-diagnostics').onclick = event => {
+    const text = event.currentTarget.dataset.text;
+    if (text) battery?.shareText(text);
+    else showFeedback('Aguardando status');
+  };
   get('open-releases').onclick = () => battery?.openReleases();
   setTimeout(() => {
     const latest = battery?.latestVersion?.();

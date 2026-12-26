@@ -9,6 +9,20 @@ final class StatusMetrics {
     static volatile int iconDp;
     static volatile boolean outside;
 
+    /** Ícones em fundo claro: 0 preto suave, 1 preto sólido, 2 como o sistema. */
+    static volatile int lightMode;
+    private static final int SOFT_ALPHA = 0xb3;
+
+    static int darkAlpha(int alpha) {
+        return lightMode == 0 ? Math.min(alpha, SOFT_ALPHA) : alpha;
+    }
+
+    /** Ajusta só tints escuros, que a System UI usa sobre fundo claro. */
+    static int onLightBackground(int tint) {
+        if (lightMode == 2 || (monochrome(tint) & 0x00ffffff) != 0) return tint;
+        return lightMode == 1 ? 0xff000000 : darkAlpha(tint >>> 24) << 24;
+    }
+
     static int monochrome(int tint) {
         int luminance = 299 * ((tint >>> 16) & 255) + 587 * ((tint >>> 8) & 255) + 114 * (tint & 255);
         return (tint & 0xff000000) | (luminance >= 128_000 ? 0x00ffffff : 0);

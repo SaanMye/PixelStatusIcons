@@ -8,6 +8,10 @@
 
 </div>
 
+## 4.8.0
+- Icons on light backgrounds: soft black, solid black or system
+- Share diagnostics button
+
 ## 4.7.0
 - The dock marker follows your finger and snaps into place
 - Liquid glass tab marker with a squash animation

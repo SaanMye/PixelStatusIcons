@@ -103,6 +103,7 @@
           <p class="hint" id="layout-note" role="status"></p>
           <button type="button" id="apply-layout" class="tonal"></button>
         </div>
+        <label class="list-item battery-setting"><div><strong>Ícones em fundo claro</strong><span>Vale quando o fundo mudar de cor.</span></div><select id="opt-light" class="option"><option value="0">Preto suave</option><option value="1">Preto sólido</option><option value="2">Do sistema</option></select></label>
         <label class="list-item battery-setting"><div><strong>Ícones de rede Pixel</strong><span>Vale após reiniciar a System UI.</span></div><span class="switch"><input id="opt-icons" type="checkbox" role="switch"><span class="track" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span></span></label>
       </section>
       <section class="card" aria-labelledby="battery-title">
@@ -202,6 +203,7 @@
           <button type="button" class="tonal" id="restart" disabled><svg class="icon" aria-hidden="true"><use href="#i-reload"/></svg>Reiniciar System UI</button>
           <button type="button" class="text-button" id="refresh" disabled>Atualizar status</button>
           <button type="button" class="text-button" id="diagnostic" disabled>Copiar diagnóstico</button>
+          <button type="button" id="share-diagnostics" class="text-button">Compartilhar diagnóstico</button>
           <button type="button" class="text-button" id="reload-panel">Recarregar painel</button>
         </div>
       </section>

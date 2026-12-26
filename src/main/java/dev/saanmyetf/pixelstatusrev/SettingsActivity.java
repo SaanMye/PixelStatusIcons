@@ -372,6 +372,11 @@ public final class SettingsActivity extends Activity {
                 return false;
             }
         }
+        @JavascriptInterface public void shareText(String text) {
+            runOnUiThread(() -> startActivity(android.content.Intent.createChooser(
+                    new android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain")
+                            .putExtra(android.content.Intent.EXTRA_TEXT, text), null)));
+        }
         @JavascriptInterface public void haptic() {
             runOnUiThread(() -> web.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK));
         }
